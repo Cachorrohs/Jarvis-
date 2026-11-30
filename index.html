@@ -1230,8 +1230,13 @@ async function testarJamendo(k,T){
   const t0=agora();
   try{
     r.testado=true;
-    const res=await net('https://api.jamendo.com/v3.0/tracks/?format=json&limit=1&audioformat=mp32&client_id='+encodeURIComponent(key),{},T);r.ms=Math.round(agora()-t0);
-    let d=null;try{d=await res.json()}catch(e){}
+    let res,d=null;
+    for(let i=0;i<3;i++){   // o Jamendo às vezes responde vazio sem motivo: repete até 3 vezes
+      res=await net('https://api.jamendo.com/v3.0/tracks/?format=json&limit=1&audioformat=mp32&client_id='+encodeURIComponent(key),{},T);
+      d=null;try{d=await res.json()}catch(e){}
+      if(!(res.ok&&d&&d.headers&&Number(d.headers.code)===0&&Array.isArray(d.results)&&!d.results.length))break;
+    }
+    r.ms=Math.round(agora()-t0);
     const h=d&&d.headers,cod=h?Number(h.code):NaN,txt=String((h&&h.error_message)||'');
     if(res.status===429)return fim(r,'AVISO','Limite de requisições atingido','O Jamendo limitou as requisições (HTTP 429). Aguarde alguns instantes antes de novas consultas.');
     if(res.status===401||res.status===403||cod===5||cod===101||(h&&cod!==0&&/client|invalid|auth/i.test(txt)))
@@ -1889,7 +1894,7 @@ const AK='jarvis_audio',aud=$('#sc-audio');
 const SC_TAGS=['lofi','synthwave','ambient','rock','focus','instrumental'];
 const scSt=(()=>{try{const d=JSON.parse(localStorage.getItem(AK)||'{}')||{};return{sync:!!d.sync,vol:typeof d.vol==='number'&&d.vol>=0&&d.vol<=1?d.vol:.7}}catch(e){return{sync:false,vol:.7}}})();
 const scSave=()=>{try{localStorage.setItem(AK,JSON.stringify(scSt))}catch(e){}};
-let scLast={n:0,ok:0},scQ=[],scI=-1,scCur=null,scBusy=false,scFade=0,scErr=0,scLogId=null;
+let scLast={n:0,ok:0,fc:false},scQ=[],scI=-1,scCur=null,scBusy=false,scFade=0,scErr=0,scLogId=null;
 const scKey=()=>String(keys().jamendo||'').trim();
 const scFmt=s=>{s=isFinite(s)&&s>0?Math.floor(s):0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const scHttps=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
@@ -1899,7 +1904,7 @@ function scMsg(t,cfg){$('#sc-msg').textContent=t||'';$('#sc-cfg').hidden=!cfg}
 async function jmQuery(p){
   const id=scKey();
   if(!id){const e=new Error('Client ID do Jamendo ausente');e.code='nokey';throw e}
-  let u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(id)+'&format=json&limit=15&audioformat=mp32';
+  let u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(id)+'&format=json&limit=15&audioformat=mp32&fullcount=true';
   if(p.tags)u+='&tags='+String(p.tags).split(/[\s+]+/).filter(Boolean).map(encodeURIComponent).join('+');
   if(p.fuzzytags)u+='&fuzzytags='+String(p.fuzzytags).split(/[\s+]+/).filter(Boolean).map(encodeURIComponent).join('+');
   if(p.namesearch)u+='&namesearch='+encodeURIComponent(p.namesearch);
@@ -1916,18 +1921,27 @@ async function jmQuery(p){
   /* plano B: se a faixa não trouxer "audio", tenta o link de download liberado */
   d.results.forEach(t=>{if(t&&!t.audio&&t.audiodownload&&t.audiodownload_allowed!==false)t.audio=t.audiodownload});
   const bons=d.results.filter(t=>t&&t.audio&&t.name);
-  scLast={n:d.results.length,ok:bons.length};
+  scLast={n:d.results.length,ok:bons.length,fc:d.headers.results_fullcount!=null};
   return bons;
 }
-/* busca com planos de reserva: se o filtro "tags" vier vazio, tenta tags flexíveis e depois busca por texto */
+/* busca resistente: o Jamendo às vezes responde "0 faixas" sem motivo (já documentado por outros projetos).
+   Por isso cada variante é tentada até 3 vezes (só repete se a lista veio vazia e sem contagem total),
+   e se o filtro "tags" continuar vazio, tenta tags flexíveis e depois busca por texto. */
 async function jmFetch(p){
-  let r=await jmQuery(p);
-  if(r.length||!p.tags)return r;
-  const t=String(p.tags),txt=t.replace(/[+\s]+/g,' ').trim();
-  r=await jmQuery({fuzzytags:t,instr:p.instr});
-  if(!r.length)r=await jmQuery({search:txt,instr:p.instr});
-  if(!r.length&&p.instr)r=await jmQuery({search:txt});
-  return r;
+  const espera=ms=>new Promise(o=>setTimeout(o,ms));
+  const v=[p];
+  if(p.tags){const t=String(p.tags),txt=t.replace(/[+\s]+/g,' ').trim();
+    v.push({fuzzytags:t,instr:p.instr},{search:txt,instr:p.instr});
+    if(p.instr)v.push({search:txt});}
+  for(const q of v){
+    for(let i=0;i<3;i++){
+      const r=await jmQuery(q);
+      if(r.length)return r;
+      if(scLast.fc||scLast.n>0)break;   // vazio "de verdade" (ou só sem áudio): não adianta repetir
+      await espera(400);
+    }
+  }
+  return [];
 }
 
 /* --- avisos --- */
@@ -2021,7 +2035,7 @@ async function scSearch(q,auto){
     }
     scQ=r;scI=-1;scRender();
     [...$('#sc-chips').children].forEach(b=>b.classList.toggle('on',b.dataset.t===lq));
-    if(!r.length){scMsg('Nenhuma faixa encontrada para “'+q+'”. '+(scLast.n>0?'O Jamendo devolveu '+scLast.n+' faixa(s), mas nenhuma com link de áudio liberado para o seu Client ID.':'O Jamendo respondeu 0 faixas para essa busca (a chave foi aceita).'));log('Jamendo: nenhuma faixa para “'+q+'”','w')}
+    if(!r.length){scMsg('Nenhuma faixa encontrada para “'+q+'”. '+(scLast.n>0?'O Jamendo devolveu '+scLast.n+' faixa(s), mas nenhuma com link de áudio liberado para o seu Client ID.':'O Jamendo respondeu 0 faixas mesmo após várias tentativas (a chave foi aceita). Ele às vezes oscila; tente de novo em instantes.'));log('Jamendo: nenhuma faixa para “'+q+'”','w')}
     else{scMsg('');log('Jamendo: '+r.length+' faixas para “'+q+'”','n');if(auto)scPlay(0)}
   }catch(e){scFail(e)}finally{scBusy=false}
 }
