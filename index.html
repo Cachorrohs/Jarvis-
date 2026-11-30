@@ -311,6 +311,7 @@ body.locked #app{visibility:hidden}
 .icmsg.fl{color:var(--bad)}.icmsg.aw{color:var(--warn)}
 .icf{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .icf span{font-size:12px}
+.icbs{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .icwx{text-align:center;margin:2px 0 8px}
 .icwx .ict{display:block;font:700 34px 'Orbitron',system-ui,sans-serif;color:var(--cy)}
 .icwx .icd{color:var(--or)}
@@ -830,14 +831,14 @@ html[data-theme=arc] :is(.tjv,.dj,.msum)::first-letter{font-family:var(--fu);fon
         <div class="ich"><b>NASA CENTER</b><span class="dgb st-id" id="ic-nasa-b">AGUARDANDO</span></div>
         <div class="icbody" id="ic-nasa-body"><p class="mu">Aguardando consulta.</p></div>
         <div class="icmsg" id="ic-nasa-m"></div>
-        <div class="icf"><span class="mu" id="ic-nasa-t">Sem atualização</span><button id="ic-nasa-r">Atualizar</button></div>
+        <div class="icf"><span class="mu" id="ic-nasa-t">Sem atualização</span><div class="icbs"><button id="ic-nasa-tr" aria-pressed="false" title="Traduzir para português (usa a Groq)">Traduzir</button><button id="ic-nasa-r">Atualizar</button></div></div>
       </article>
       <article class="icm" id="ic-news" data-s="id">
         <div class="icld"></div>
         <div class="ich"><b>NEWS CENTER</b><span class="dgb st-id" id="ic-news-b">AGUARDANDO</span></div>
         <div class="icbody" id="ic-news-body"><p class="mu">Aguardando consulta.</p></div>
         <div class="icmsg" id="ic-news-m"></div>
-        <div class="icf"><span class="mu" id="ic-news-t">Sem atualização</span><button id="ic-news-r">Atualizar</button></div>
+        <div class="icf"><span class="mu" id="ic-news-t">Sem atualização</span><div class="icbs"><button id="ic-news-tr" aria-pressed="false" title="Traduzir para português (usa a Groq)">Traduzir</button><button id="ic-news-r">Atualizar</button></div></div>
       </article>
     </div>
   </section>
@@ -1910,6 +1911,7 @@ async function jmQuery(p){
   if(p.namesearch)u+='&namesearch='+encodeURIComponent(p.namesearch);
   if(p.search)u+='&search='+encodeURIComponent(p.search);
   if(p.instr)u+='&vocalinstrumental=instrumental';
+  if(p.wide)u=u.replace('limit=15','limit=100')+'&order=popularity_month&include=musicinfo';
   const res=await net(u,{},15000);
   if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}
   let d;try{d=await res.json()}catch(x){throw new Error('resposta inesperada do Jamendo')}
@@ -1941,7 +1943,21 @@ async function jmFetch(p){
       await espera(400);
     }
   }
-  return [];
+  /* plano final: com todos os filtros vazios, pede as mais populares (sem filtro) e filtra aqui no app */
+  if(!p.tags&&!p.namesearch&&!p.search)return [];
+  const w=await jmQuery({wide:true});
+  if(!w.length)return [];
+  const ws=(p.tags?String(p.tags):String(p.namesearch||p.search||'')).toLowerCase().split(/[\s+]+/).filter(Boolean);
+  const inst=t=>!p.instr||String((t.musicinfo&&t.musicinfo.vocalinstrumental)||'').toLowerCase()==='instrumental';
+  const txt=t=>(String(t.name||'')+' '+String(t.artist_name||'')+' '+JSON.stringify((t.musicinfo&&t.musicinfo.tags)||{})).toLowerCase();
+  let k=w.filter(t=>inst(t)&&ws.some(x=>txt(t).includes(x)));
+  const aprox=!k.length;
+  if(aprox){
+    if(!p.tags)return [];            // busca por nome: não inventa resultado
+    k=w.filter(inst);if(!k.length)k=w;
+  }
+  scLast={n:w.length,ok:k.length,fc:true,aprox};
+  return k.slice(0,15);
 }
 
 /* --- avisos --- */
@@ -2036,7 +2052,7 @@ async function scSearch(q,auto){
     scQ=r;scI=-1;scRender();
     [...$('#sc-chips').children].forEach(b=>b.classList.toggle('on',b.dataset.t===lq));
     if(!r.length){scMsg('Nenhuma faixa encontrada para “'+q+'”. '+(scLast.n>0?'O Jamendo devolveu '+scLast.n+' faixa(s), mas nenhuma com link de áudio liberado para o seu Client ID.':'O Jamendo respondeu 0 faixas mesmo após várias tentativas (a chave foi aceita). Ele às vezes oscila; tente de novo em instantes.'));log('Jamendo: nenhuma faixa para “'+q+'”','w')}
-    else{scMsg('');log('Jamendo: '+r.length+' faixas para “'+q+'”','n');if(auto)scPlay(0)}
+    else{scMsg(scLast.aprox?'O filtro por tag do Jamendo não respondeu; mostrando as faixas mais populares do momento.':'');log('Jamendo: '+r.length+' faixas para “'+q+'”'+(scLast.aprox?' (aproximado: mais populares)':''),'n');if(auto)scPlay(0)}
   }catch(e){scFail(e)}finally{scBusy=false}
 }
 async function scAuto(){   // fila automática do modo foco: instrumental, lofi + ambient
@@ -2954,12 +2970,60 @@ function icNews(L){
       +'<div class="mu">'+esc(fmtData(x.published_at))+(x.news_site?' · '+esc(x.news_site):'')+'</div>'
       +'<p>'+(x.summary?esc(trunc(x.summary,220)):'<span class="mu">Resumo não disponível.</span>')+'</p></div>'}).join(''):'<p class="mu">A API não retornou notícias no momento.</p>';
 }
+/* ===== Tradução sob demanda (NASA e Notícias): usa a Groq já configurada; só traduz quando o botão é tocado ===== */
+const TRC=new Map();            // texto original -> tradução (vale só nesta sessão, evita repetir pedidos)
+const TRON={nasa:false,news:false};
+async function groqTraduzir(textos){
+  const key=String(keys().ai||'').trim();
+  if(key.indexOf('gsk_')!==0){const e=new Error('chave Groq ausente');e.status=401;throw e}
+  const falta=[...new Set(textos.filter(t=>t&&!TRC.has(t)))];
+  if(falta.length){
+    const res=await net(GROQ_URL,{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+key},
+      body:JSON.stringify({model:GROQ_MODEL,max_completion_tokens:3500,reasoning_effort:'low',temperature:0.2,
+        messages:[{role:'system',content:'Você é um tradutor profissional de inglês para português do Brasil. Receberá um array JSON de textos. Responda SOMENTE com um array JSON de strings, com o mesmo número de itens e na mesma ordem, cada um traduzido com fidelidade e naturalidade. Não explique, não resuma, não acrescente nada. Mantenha nomes próprios, siglas e números.'},{role:'user',content:JSON.stringify(falta)}]})},40000);
+    let d=null;try{d=await res.json()}catch(e){}
+    if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}
+    let txt=d&&d.choices&&d.choices[0]&&d.choices[0].message&&d.choices[0].message.content;
+    if(typeof txt!=='string'||!txt.trim())throw new Error('resposta vazia da IA');
+    txt=txt.replace(/^\s*```(?:json)?\s*|\s*```\s*$/g,'').trim();
+    let arr;try{arr=JSON.parse(txt)}catch(e){const m=txt.match(/\[[\s\S]*\]/);try{arr=m&&JSON.parse(m[0])}catch(x){}}
+    if(!Array.isArray(arr)||arr.length!==falta.length||arr.some(x=>typeof x!=='string'))throw new Error('tradução em formato inesperado');
+    falta.forEach((t,i)=>TRC.set(t,arr[i].trim()));
+  }
+  return textos.map(t=>TRC.get(t)||t);
+}
+async function icTraduzido(m,data){
+  if(m==='nasa'){const r=await groqTraduzir([data.title||'',data.explanation||'']);return Object.assign({},data,{title:r[0],explanation:r[1]})}
+  const arr=[];data.forEach(x=>arr.push(x.title||'',x.summary||''));
+  const r=await groqTraduzir(arr);
+  return data.map((x,i)=>Object.assign({},x,{title:r[2*i],summary:r[2*i+1]}));
+}
+function icTrBtn(m){const b=$('#ic-'+m+'-tr');b.textContent=TRON[m]?'Original':'Traduzir';b.setAttribute('aria-pressed',TRON[m]?'true':'false')}
+async function icTr(m){
+  const M=IC[m],b=$('#ic-'+m+'-tr'),msg=$('#ic-'+m+'-m'),R={nasa:icNasa,news:icNews}[m];
+  if(!M.data){msg.textContent='Atualize o cartão antes de traduzir.';return}
+  if(M.trBusy)return;
+  M.trBusy=true;b.disabled=true;b.textContent='Traduzindo…';
+  try{
+    M.tr=await icTraduzido(m,M.data);R(M.tr);TRON[m]=true;msg.textContent='';
+    log('Central de Informações: '+ICN[m]+' traduzido para português','n');
+  }catch(e){
+    TRON[m]=false;M.tr=null;
+    const t=e.status===401?'Configure a chave da Groq no painel (⚙) para traduzir.':e.status===429?'Limite da Groq atingido; aguarde alguns instantes.':e.net?(e.message||'Sem conexão')+'.':'Não consegui traduzir agora ('+String(e.message||e).slice(0,60)+').';
+    msg.textContent=t;log('Tradução '+ICN[m]+': '+t,'w');
+  }finally{M.trBusy=false;b.disabled=false;icTrBtn(m)}
+}
+['nasa','news'].forEach(m=>{$('#ic-'+m+'-tr').onclick=()=>{
+  if(TRON[m]){TRON[m]=false;IC[m].tr=null;if(IC[m].data)({nasa:icNasa,news:icNews})[m](IC[m].data);icTrBtn(m);$('#ic-'+m+'-m').textContent=''}
+  else icTr(m)}});
+
 // Exibe dados já validados (vindos da Central ou de um comando do terminal, que compartilham a mesma fonte).
 function icApply(m,data,ts,nota){
   try{
-    const M=IC[m];M.data=data;M.ts=ts;({wx:icWx,nasa:icNasa,news:icNews})[m](data);icStamp(m,ts);
+    const M=IC[m];M.data=data;M.ts=ts;M.tr=null;({wx:icWx,nasa:icNasa,news:icNews})[m](data);icStamp(m,ts);
     if(m==='news'&&data.length<3)icState(m,'aw',data.length?'Apenas '+data.length+' notícia(s) disponível(is).':'A API não retornou notícias no momento.');
     else icState(m,'ok',nota||'Dados validados.');
+    if(TRON[m])icTr(m);   // modo traduzido ligado: traduz os dados novos
   }catch(e){console.error('[JARVIS] Central:',e);icState(m,'fl','Falha ao exibir os dados recebidos.')}
 }
 const icBusyUI=()=>{$('#icall').disabled=Object.keys(IC).some(k=>IC[k].busy)};
