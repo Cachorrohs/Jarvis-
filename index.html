@@ -1896,11 +1896,12 @@ const scHttps=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
 function scMsg(t,cfg){$('#sc-msg').textContent=t||'';$('#sc-cfg').hidden=!cfg}
 
 /* --- consulta à API (endpoint tracks, audioformat=mp32) --- */
-async function jmFetch(p){
+async function jmQuery(p){
   const id=scKey();
   if(!id){const e=new Error('Client ID do Jamendo ausente');e.code='nokey';throw e}
   let u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(id)+'&format=json&limit=15&audioformat=mp32';
   if(p.tags)u+='&tags='+String(p.tags).split(/[\s+]+/).filter(Boolean).map(encodeURIComponent).join('+');
+  if(p.fuzzytags)u+='&fuzzytags='+String(p.fuzzytags).split(/[\s+]+/).filter(Boolean).map(encodeURIComponent).join('+');
   if(p.namesearch)u+='&namesearch='+encodeURIComponent(p.namesearch);
   if(p.search)u+='&search='+encodeURIComponent(p.search);
   if(p.instr)u+='&vocalinstrumental=instrumental';
@@ -1917,6 +1918,16 @@ async function jmFetch(p){
   const bons=d.results.filter(t=>t&&t.audio&&t.name);
   scLast={n:d.results.length,ok:bons.length};
   return bons;
+}
+/* busca com planos de reserva: se o filtro "tags" vier vazio, tenta tags flexíveis e depois busca por texto */
+async function jmFetch(p){
+  let r=await jmQuery(p);
+  if(r.length||!p.tags)return r;
+  const t=String(p.tags),txt=t.replace(/[+\s]+/g,' ').trim();
+  r=await jmQuery({fuzzytags:t,instr:p.instr});
+  if(!r.length)r=await jmQuery({search:txt,instr:p.instr});
+  if(!r.length&&p.instr)r=await jmQuery({search:txt});
+  return r;
 }
 
 /* --- avisos --- */
