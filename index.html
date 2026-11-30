@@ -1138,6 +1138,7 @@ const MODULOS=[
  {id:'clima',nome:'Clima — OpenWeather',curto:'Clima'},
  {id:'nasa',nome:'NASA — APOD',curto:'NASA'},
  {id:'news',nome:'Notícias — Spaceflight',curto:'Notícias'},
+ {id:'jamendo',nome:'Áudio — Jamendo',curto:'Jamendo'},
  {id:'storage',nome:'Armazenamento local',curto:'Local'},
  {id:'rede',nome:'Rede',curto:'Rede'}
 ];
@@ -1222,6 +1223,30 @@ async function testarNoticias(T){
   }catch(e){r.ms=Math.round(agora()-t0);return falhaRede(r,e)}
 }
 
+async function testarJamendo(k,T){
+  const r=novo('jamendo'),key=(k.jamendo||'').trim();
+  if(!key)return fim(r,'AVISO','Client ID ausente','Insira o Client ID do Jamendo no painel de criptografia (⚙) para ativar o Sonic Center.');
+  r.cfg=true;r.chave=mask(key);
+  const t0=agora();
+  try{
+    r.testado=true;
+    const res=await net('https://api.jamendo.com/v3.0/tracks/?format=json&limit=1&audioformat=mp32&client_id='+encodeURIComponent(key),{},T);r.ms=Math.round(agora()-t0);
+    let d=null;try{d=await res.json()}catch(e){}
+    const h=d&&d.headers,cod=h?Number(h.code):NaN,txt=String((h&&h.error_message)||'');
+    if(res.status===429)return fim(r,'AVISO','Limite de requisições atingido','O Jamendo limitou as requisições (HTTP 429). Aguarde alguns instantes antes de novas consultas.');
+    if(res.status===401||res.status===403||cod===5||cod===101||(h&&cod!==0&&/client|invalid|auth/i.test(txt)))
+      return fim(r,'FALHA','Client ID rejeitado'+(cod?' (código '+cod+')':''),'O Jamendo não reconheceu o Client ID '+r.chave+'. Confira-o em devportal.jamendo.com e atualize no painel (⚙).');
+    if(h&&cod!==0)return fim(r,'FALHA','Erro do Jamendo'+(cod?' (código '+cod+')':''),'O Jamendo respondeu com erro'+(txt?': '+txt.slice(0,70):'')+'; tente novamente em instantes.');
+    if(!res.ok)return fim(r,'FALHA','HTTP '+res.status,'O Jamendo respondeu com erro '+res.status+'; tente novamente em instantes.');
+    if(!h||!Array.isArray(d.results))return fim(r,'FALHA','Resposta fora da estrutura esperada','O Jamendo respondeu sem a lista de faixas; tente novamente mais tarde.');
+    const t=d.results[0];
+    if(!t)return fim(r,'AVISO','Autenticado, mas nenhuma faixa retornada','O Client ID foi aceito, porém a busca veio vazia; tente novamente mais tarde.');
+    if(typeof t.name!=='string'||!t.name||typeof t.audio!=='string'||!/^https:\/\//i.test(t.audio))return fim(r,'FALHA','Resposta fora da estrutura esperada','A faixa veio sem nome ou sem link de áudio; tente novamente mais tarde.');
+    r.extra='faixa de teste: '+t.name.slice(0,40);
+    return fim(r,'OK','Client ID validado (faixa recebida)');
+  }catch(e){r.ms=Math.round(agora()-t0);return falhaRede(r,e)}
+}
+
 function testarArmazenamento(){
   const r=novo('storage');
   try{
@@ -1254,7 +1279,7 @@ async function testarRede(T){
 async function runDiagnostics(o){
   o=o||{};
   const T=o.timeout||(o.rapido?5000:10000),k=(o.keys&&o.keys())||{};
-  const testes=[()=>testarGroq(k,T),()=>testarClima(k,T),()=>testarNasa(k,o.nasaFetch,T*2),()=>testarNoticias(T),()=>testarArmazenamento(),()=>testarRede(T)];
+  const testes=[()=>testarGroq(k,T),()=>testarClima(k,T),()=>testarNasa(k,o.nasaFetch,T*2),()=>testarNoticias(T),()=>testarJamendo(k,T),()=>testarArmazenamento(),()=>testarRede(T)];
   let feitos=0;
   const exec=async(fn,i)=>{
     let r;try{r=await fn()}catch(e){r=novo(MODULOS[i].id);fim(r,'FALHA','Erro interno do teste','Falha inesperada no teste deste módulo; recarregue a página e repita.')}
@@ -1264,7 +1289,7 @@ async function runDiagnostics(o){
   const results=await Promise.all(testes.map(exec));
   const rede=results.find(x=>x.id==='rede');
   if(rede&&rede.estado==='FALHA'){
-    if(results.some(x=>['groq','clima','nasa','news'].indexOf(x.id)>=0&&x.estado==='OK'))
+    if(results.some(x=>['groq','clima','nasa','news','jamendo'].indexOf(x.id)>=0&&x.estado==='OK'))
       fim(rede,'AVISO','Ponto de teste não respondeu, mas outros módulos sim','O ponto de teste de rede falhou, porém as APIs respondem: possível bloqueio parcial (DNS, firewall ou VPN).');
     else results.forEach(x=>{if(x.net&&x.estado==='FALHA'&&x.id!=='rede')fim(x,'INDETERMINADO','Não verificado: sem conectividade',null)});
   }
