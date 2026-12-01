@@ -1925,7 +1925,7 @@ async function jmQuery(p){
   if(p.namesearch)u+='&namesearch='+encodeURIComponent(p.namesearch);
   if(p.search)u+='&search='+encodeURIComponent(p.search);
   if(p.instr)u+='&vocalinstrumental=instrumental';
-  if(p.wide)u=u.replace('limit=15','limit=100')+'&include=musicinfo';
+  if(p.wide)u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(id)+'&format=json&limit=100&audioformat=mp32'+(p.nomi?'':'&include=musicinfo');
   const res=await net(u,{},15000);
   if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}
   let d;try{d=await res.json()}catch(x){throw new Error('resposta inesperada do Jamendo')}
@@ -1959,7 +1959,8 @@ async function jmFetch(p){
   }
   /* plano final: com todos os filtros vazios, pede as mais populares (sem filtro) e filtra aqui no app */
   if(!p.tags&&!p.namesearch&&!p.search)return [];
-  const w=await jmQuery({wide:true});
+  let w=await jmQuery({wide:true});
+  if(!w.length)w=await jmQuery({wide:true,nomi:true});   // 2ª tentativa: pedido o mais simples possível
   if(!w.length)return [];
   const ws=(p.tags?String(p.tags):String(p.namesearch||p.search||'')).toLowerCase().split(/[\s+]+/).filter(Boolean);
   const inst=t=>!p.instr||String((t.musicinfo&&t.musicinfo.vocalinstrumental)||'').toLowerCase()==='instrumental';
