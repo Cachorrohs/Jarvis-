@@ -700,7 +700,8 @@ html[data-theme=arc] :is(.tjv,.dj,.msum)::first-letter{font-family:var(--fu);fon
 @media(prefers-reduced-motion:reduce){html[data-theme=arc] .pn{animation:none}html[data-theme=arc] .ring::before{animation:none}}
 
 
-/* SONIC CENTER · JAMENDO */
+/* SONIC CENTER */
+.sc-loc{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.sc-loc button{padding:5px 9px;min-height:30px;font-size:11px}.sc-loc button.on{background:var(--or);color:#02060d}.sc-loc .sc-n{font-size:11px;color:var(--dim);flex:1 1 100%}
 .sc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .sc-box{display:flex;flex-direction:column;gap:10px;min-width:0;padding:12px;border:1px solid var(--ln,rgba(0,229,255,.28))}
 .sc-now{display:flex;gap:12px;align-items:center;min-width:0}
@@ -725,9 +726,6 @@ html[data-theme=arc] :is(.tjv,.dj,.msum)::first-letter{font-family:var(--fu);fon
 .sc-ctl{display:flex;gap:8px;justify-content:center;align-items:center}
 .sc-ctl button{min-width:46px;padding:8px 10px}
 .sc-ctl .sc-pp{min-width:70px}
-.sc-chips{display:flex;flex-wrap:wrap;gap:6px}
-.sc-chips button{padding:5px 9px;min-height:30px;font-size:11px}
-.sc-chips button.on{background:var(--or);color:#02060d}
 .sc-msg{min-height:18px;font-size:12.5px;color:var(--or)}
 .sc-msg:empty{display:none}
 .sc-list{max-height:270px;overflow-y:auto;display:flex;flex-direction:column}
@@ -856,7 +854,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
   </section>
 
   <section class="pn wide" id="scpn">
-    <h2>SONIC CENTER · JAMENDO <i id="sc-st">EM ESPERA</i></h2>
+    <h2>SONIC CENTER <i id="sc-st">EM ESPERA</i></h2>
     <div class="sc-grid">
       <div class="sc-box">
         <div class="sc-now">
@@ -872,14 +870,12 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
         <div class="sc-seek"><span>VOL</span><input type="range" id="sc-vol" min="0" max="100" step="1" value="70" aria-label="Volume"><span id="sc-vv">70%</span></div>
       </div>
       <div class="sc-box">
-        <div class="add" style="margin:0"><input type="text" id="sc-q" placeholder="Tag ou nome (ex.: lofi, synthwave…)" maxlength="60" enterkeyhint="search" autocomplete="off" spellcheck="false"><button id="sc-go">Buscar</button></div>
-        <div class="sc-chips" id="sc-chips"></div>
+        <div class="sc-loc"><input type="file" id="sc-file" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple hidden><input type="file" id="sc-dir" webkitdirectory directory multiple hidden><button id="sc-dirb" title="Escolher uma pasta inteira de músicas">📂 Pasta</button><button id="sc-add" title="Escolher músicas do aparelho">📁 Arquivos</button><button id="sc-lib" title="Tocar a biblioteca salva">▶ Biblioteca</button><button id="sc-shuf" title="Embaralhar e tocar">🔀</button><button id="sc-fest" aria-pressed="false" title="Protocolo Festa: batidas e cores sincronizadas com a música">🎉 Festa</button><button id="sc-lclr" title="Apagar a biblioteca salva">🗑</button><span class="sc-n" id="sc-ln">Biblioteca local: vazia.</span></div>
         <div class="sc-msg" id="sc-msg" role="status" aria-live="polite"></div>
-        <div><button id="sc-cfg" hidden>Abrir painel ⚙</button></div>
-        <div class="sc-list" id="sc-list"><p class="empty">Nenhuma busca realizada.</p></div>
+        <div class="sc-list" id="sc-list"><p class="empty">Nenhuma música carregada.</p></div>
       </div>
     </div>
-    <div class="mu rate">Música via Jamendo (faixas com licença Creative Commons). Requer o Client ID no painel ⚙.</div>
+    <div class="mu rate">Músicas do seu aparelho (📂 pasta ou 📁 arquivos): ficam salvas neste navegador e tocam offline.</div>
   </section>
 
   <section class="pn wide">
@@ -906,7 +902,6 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
     <label class="fld">API Key do Clima (OpenWeatherMap)<input type="password" id="kw" autocomplete="off" spellcheck="false"></label>
     <label class="fld">API Key da Inteligência (Groq, começa com gsk_)<input type="password" id="ka" autocomplete="off" spellcheck="false"></label>
     <label class="fld">API Key da NASA (opcional, plano B)<input type="password" id="kn" autocomplete="off" spellcheck="false"></label>
-    <label class="fld">Client ID do Áudio (Jamendo)<input type="password" id="kj" autocomplete="off" spellcheck="false"></label>
     <label class="fld">URL do Webhook de Lembretes<input type="url" id="kh" autocomplete="off" spellcheck="false" placeholder="https://…"></label>
     <div class="prow" style="margin-top:14px"><button id="csv">Salvar</button><button id="cclr">Apagar chaves</button></div>
     <div id="cs"></div>
@@ -1011,7 +1006,7 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
     </div>
     <div class="mu rate" style="margin:-4px 0 8px">Arraste o círculo para ajustar o tempo (o máximo é o padrão do nível).</div>
     <div id="pst">Pronto para iniciar.</div>
-    <label class="sc-sync" for="sc-sync"><input type="checkbox" id="sc-sync"><span>Sincronizar áudio com o foco (Jamendo)</span></label>
+    <label class="sc-sync" for="sc-sync"><input type="checkbox" id="sc-sync"><span>Sincronizar áudio com o foco (sua biblioteca)</span></label>
     <div class="mu rate" id="sc-syncs" style="margin:0 0 8px"></div>
     <div class="prow" id="pmain"><button id="pgo">Iniciar</button><button id="ppa">Pausar</button><button id="prs">Resetar</button></div>
     <div class="prow" id="pask" hidden><button id="pyes">Continuar</button><button id="pno">Encerrar</button></div>
@@ -1153,7 +1148,6 @@ const MODULOS=[
  {id:'clima',nome:'Clima — OpenWeather',curto:'Clima'},
  {id:'nasa',nome:'NASA — APOD',curto:'NASA'},
  {id:'news',nome:'Notícias — Spaceflight',curto:'Notícias'},
- {id:'jamendo',nome:'Áudio — Jamendo',curto:'Jamendo'},
  {id:'storage',nome:'Armazenamento local',curto:'Local'},
  {id:'rede',nome:'Rede',curto:'Rede'}
 ];
@@ -1238,34 +1232,6 @@ async function testarNoticias(T){
   }catch(e){r.ms=Math.round(agora()-t0);return falhaRede(r,e)}
 }
 
-async function testarJamendo(k,T){
-  const r=novo('jamendo'),key=(k.jamendo||'').trim();
-  if(!key)return fim(r,'AVISO','Client ID ausente','Insira o Client ID do Jamendo no painel de criptografia (⚙) para ativar o Sonic Center.');
-  r.cfg=true;r.chave=mask(key);
-  const t0=agora();
-  try{
-    r.testado=true;
-    let res,d=null;
-    for(let i=0;i<3;i++){   // o Jamendo às vezes responde vazio sem motivo: repete até 3 vezes
-      res=await net('https://api.jamendo.com/v3.0/tracks/?format=json&limit=1&audioformat=mp32&client_id='+encodeURIComponent(key),{},T);
-      d=null;try{d=await res.json()}catch(e){}
-      if(!(res.ok&&d&&d.headers&&Number(d.headers.code)===0&&Array.isArray(d.results)&&!d.results.length))break;
-    }
-    r.ms=Math.round(agora()-t0);
-    const h=d&&d.headers,cod=h?Number(h.code):NaN,txt=String((h&&h.error_message)||'');
-    if(res.status===429)return fim(r,'AVISO','Limite de requisições atingido','O Jamendo limitou as requisições (HTTP 429). Aguarde alguns instantes antes de novas consultas.');
-    if(res.status===401||res.status===403||cod===5||cod===101||(h&&cod!==0&&/client|invalid|auth/i.test(txt)))
-      return fim(r,'FALHA','Client ID rejeitado'+(cod?' (código '+cod+')':''),'O Jamendo não reconheceu o Client ID '+r.chave+'. Confira-o em devportal.jamendo.com e atualize no painel (⚙).');
-    if(h&&cod!==0)return fim(r,'FALHA','Erro do Jamendo'+(cod?' (código '+cod+')':''),'O Jamendo respondeu com erro'+(txt?': '+txt.slice(0,70):'')+'; tente novamente em instantes.');
-    if(!res.ok)return fim(r,'FALHA','HTTP '+res.status,'O Jamendo respondeu com erro '+res.status+'; tente novamente em instantes.');
-    if(!h||!Array.isArray(d.results))return fim(r,'FALHA','Resposta fora da estrutura esperada','O Jamendo respondeu sem a lista de faixas; tente novamente mais tarde.');
-    const t=d.results[0];
-    if(!t)return fim(r,'AVISO','Autenticado, mas nenhuma faixa retornada','O Client ID foi aceito, porém a busca veio vazia; tente novamente mais tarde.');
-    if(typeof t.name!=='string'||!t.name||typeof t.audio!=='string'||!/^https:\/\//i.test(t.audio))return fim(r,'FALHA','Resposta fora da estrutura esperada','A faixa veio sem nome ou sem link de áudio; tente novamente mais tarde.');
-    r.extra='faixa de teste: '+t.name.slice(0,40);
-    return fim(r,'OK','Client ID validado (faixa recebida)');
-  }catch(e){r.ms=Math.round(agora()-t0);return falhaRede(r,e)}
-}
 
 function testarArmazenamento(){
   const r=novo('storage');
@@ -1299,7 +1265,7 @@ async function testarRede(T){
 async function runDiagnostics(o){
   o=o||{};
   const T=o.timeout||(o.rapido?5000:10000),k=(o.keys&&o.keys())||{};
-  const testes=[()=>testarGroq(k,T),()=>testarClima(k,T),()=>testarNasa(k,o.nasaFetch,T*2),()=>testarNoticias(T),()=>testarJamendo(k,T),()=>testarArmazenamento(),()=>testarRede(T)];
+  const testes=[()=>testarGroq(k,T),()=>testarClima(k,T),()=>testarNasa(k,o.nasaFetch,T*2),()=>testarNoticias(T),()=>testarArmazenamento(),()=>testarRede(T)];
   let feitos=0;
   const exec=async(fn,i)=>{
     let r;try{r=await fn()}catch(e){r=novo(MODULOS[i].id);fim(r,'FALHA','Erro interno do teste','Falha inesperada no teste deste módulo; recarregue a página e repita.')}
@@ -1309,7 +1275,7 @@ async function runDiagnostics(o){
   const results=await Promise.all(testes.map(exec));
   const rede=results.find(x=>x.id==='rede');
   if(rede&&rede.estado==='FALHA'){
-    if(results.some(x=>['groq','clima','nasa','news','jamendo'].indexOf(x.id)>=0&&x.estado==='OK'))
+    if(results.some(x=>['groq','clima','nasa','news'].indexOf(x.id)>=0&&x.estado==='OK'))
       fim(rede,'AVISO','Ponto de teste não respondeu, mas outros módulos sim','O ponto de teste de rede falhou, porém as APIs respondem: possível bloqueio parcial (DNS, firewall ou VPN).');
     else results.forEach(x=>{if(x.net&&x.estado==='FALHA'&&x.id!=='rede')fim(x,'INDETERMINADO','Não verificado: sem conectividade',null)});
   }
@@ -1641,7 +1607,7 @@ memoria(a){
   L.forEach((x,i)=>say((i+1)+'. '+x.t+'  ('+new Date(x.em).toLocaleDateString('pt-BR')+')','mu'))},
 esquecer(a){if((a||'').trim())return memoriaNatural('esqueça '+a);const n=tamanhoHistorico();limparHistorico();say(n?'Memória da conversa apagada ('+n+' mensagens), Senhor Stark. Recomeçamos do zero.':'Não havia nada na memória, Senhor Stark. Um começo limpo, como sempre.','ok');log('Memória de conversa da IA apagada','w')},
 limpar(){out.innerHTML=''},
-protocolo(a){if(/festa/i.test(a)){say('Protocolo Festa ativado. Luzes, música e armaduras em modo social. 🎸','u');log('PROTOCOLO FESTA em andamento','w')}else say('Protocolo desconhecido.','er')}
+protocolo(a){if(/festa/i.test(a)){if(FE.on||/\b(off|parar|encerrar|desligar|fim)\b/i.test(a)){feStop();say('Protocolo Festa encerrado. Os vizinhos agradecem, Senhor Stark.','ok');log('PROTOCOLO FESTA encerrado','n')}else{say('Protocolo Festa ativado. Luzes, música e armaduras em modo social. 🎸','u');log('PROTOCOLO FESTA em andamento','w');feStart()}}else say('Protocolo desconhecido.','er')}
 };
 function run(v){
   say('> '+v,'u');
@@ -1820,17 +1786,17 @@ function tratarErro(e,fonte){
   const t=tipoErro(e),r={tipo:t.k,status:t.st,fonte,usuario:ERRTXT[t.k].replace('{f}',fonte).replace('{s}',t.st||'?'),tecnico:redigir(e&&e.message||e)+(t.st?' [HTTP '+t.st+']':''),em:Date.now()};
   ERROS.push(r);if(ERROS.length>30)ERROS.shift();console.error('[JARVIS]',fonte,r.tipo,r.tecnico);return r;
 }
-const NOMES={tempo:'clima',clima:'clima',nasa:'NASA',noticias:'notícias',lembrar:'webhook',ia:'IA',jamendo:'Jamendo'};
+const NOMES={tempo:'clima',clima:'clima',nasa:'NASA',noticias:'notícias',lembrar:'webhook',ia:'IA'};
 function fail(c,e){const t=tratarErro(e,NOMES[c]||c);say(t.usuario,'er');log(t.usuario,'w');return t}
 /* configurações */
-function openCfg(){const k=keys();$('#kw').value=k.weather||'';$('#ka').value=k.ai||'';$('#kh').value=k.hook||'';$('#kn').value=k.nasa||'';$('#kj').value=k.jamendo||'';$('#cs').textContent='';bkPend=null;$('#bkc').hidden=true;bkStatus();$('#cfg').hidden=false}
+function openCfg(){const k=keys();$('#kw').value=k.weather||'';$('#ka').value=k.ai||'';$('#kh').value=k.hook||'';$('#kn').value=k.nasa||'';$('#cs').textContent='';bkPend=null;$('#bkc').hidden=true;bkStatus();$('#cfg').hidden=false}
 $('#gear').onclick=openCfg;$('#ccl').onclick=()=>{$('#cfg').hidden=true};
 $('#csv').onclick=()=>{
-  const o={weather:$('#kw').value.trim(),ai:$('#ka').value.trim(),hook:$('#kh').value.trim(),nasa:$('#kn').value.trim(),jamendo:$('#kj').value.trim()};
+  const o={weather:$('#kw').value.trim(),ai:$('#ka').value.trim(),hook:$('#kh').value.trim(),nasa:$('#kn').value.trim()};
   try{localStorage.setItem(CK,JSON.stringify(o));$('#cs').textContent='Chaves salvas neste navegador.';log('Configurações de rede atualizadas','n');scRefresh()}
   catch(e){$('#cs').textContent='Não foi possível salvar: armazenamento bloqueado.'}
 };
-$('#cclr').onclick=()=>{try{localStorage.removeItem(CK)}catch(e){}['#kw','#ka','#kh','#kn','#kj'].forEach(s=>$(s).value='');$('#cs').textContent='Chaves apagadas.';log('Chaves de criptografia apagadas','w');scRefresh()};
+$('#cclr').onclick=()=>{try{localStorage.removeItem(CK)}catch(e){}['#kw','#ka','#kh','#kn'].forEach(s=>$(s).value='');$('#cs').textContent='Chaves apagadas.';log('Chaves de criptografia apagadas','w');scRefresh()};
 
 /* backup completo: exporta e importa tudo o que o Jarvis guarda neste navegador (inclui as chaves de API) */
 const BK={app:'JARVIS',fmt:1,skip:['jarvis_diag_probe'],plain:['jarvis_theme','jarvis_city'],obj:['jarvis','jarvis_keys','jarvis_treino','jarvis_pomo','jarvis_variants','jarvis_wxauto','jarvis_audio'],max:5*1024*1024};
@@ -1901,97 +1867,27 @@ $('#bky').onclick=()=>{
 };
 function bkWelcome(){let n=null;try{n=sessionStorage.getItem('jarvis_bkok');sessionStorage.removeItem('jarvis_bkok')}catch(e){}if(n){log('Backup restaurado ('+n+' itens)','n');say('Backup restaurado com sucesso, Senhor Stark: '+n+' itens recuperados.','ok')}}
 bkStatus();
-/* ===== SONIC CENTER · JAMENDO: player livre + sincronia com o Protocolo de Foco =====
+/* ===== SONIC CENTER: player das músicas do aparelho + sincronia com o Protocolo de Foco =====
    Um único <audio id="sc-audio"> serve aos dois modos, então nunca tocam duas músicas ao mesmo tempo.
-   O Client ID fica em jarvis_keys.jamendo (entra no backup junto com as outras chaves);
-   volume e toggle de sincronia ficam em jarvis_audio (também entram no backup). */
+   Volume e toggle de sincronia ficam em jarvis_audio (também entram no backup). */
 const AK='jarvis_audio',aud=$('#sc-audio');
-const SC_TAGS=['lofi','synthwave','ambient','rock','focus','instrumental'];
 const scSt=(()=>{try{const d=JSON.parse(localStorage.getItem(AK)||'{}')||{};return{sync:!!d.sync,vol:typeof d.vol==='number'&&d.vol>=0&&d.vol<=1?d.vol:.7}}catch(e){return{sync:false,vol:.7}}})();
 const scSave=()=>{try{localStorage.setItem(AK,JSON.stringify(scSt))}catch(e){}};
-let scLast={n:0,ok:0,fc:false},scQ=[],scI=-1,scCur=null,scBusy=false,scFade=0,scErr=0,scLogId=null;
-const scKey=()=>String(keys().jamendo||'').trim();
+let scQ=[],scI=-1,scCur=null,scBusy=false,scFade=0,scErr=0,scLogId=null;
 const scFmt=s=>{s=isFinite(s)&&s>0?Math.floor(s):0;return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
-const scHttps=u=>typeof u==='string'&&/^https:\/\//i.test(u)?u:'';
-function scMsg(t,cfg){$('#sc-msg').textContent=t||'';$('#sc-cfg').hidden=!cfg}
+const scHttps=u=>typeof u==='string'&&/^(https:\/\/|blob:)/i.test(u)?u:'';
+function scMsg(t){$('#sc-msg').textContent=t||''}
 
-/* --- consulta à API (endpoint tracks, audioformat=mp32) --- */
-async function jmQuery(p){
-  const id=scKey();
-  if(!id){const e=new Error('Client ID do Jamendo ausente');e.code='nokey';throw e}
-  let u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(id)+'&format=json&limit=15&audioformat=mp32&fullcount=true';
-  if(p.tags)u+='&tags='+String(p.tags).split(/[\s+]+/).filter(Boolean).map(encodeURIComponent).join('+');
-  if(p.fuzzytags)u+='&fuzzytags='+String(p.fuzzytags).split(/[\s+]+/).filter(Boolean).map(encodeURIComponent).join('+');
-  if(p.namesearch)u+='&namesearch='+encodeURIComponent(p.namesearch);
-  if(p.search)u+='&search='+encodeURIComponent(p.search);
-  if(p.instr)u+='&vocalinstrumental=instrumental';
-  if(p.wide)u='https://api.jamendo.com/v3.0/tracks/?client_id='+encodeURIComponent(id)+'&format=json&limit=100&audioformat=mp32'+(p.nomi?'':'&include=musicinfo');
-  const res=await net(u,{},15000);
-  if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}
-  let d;try{d=await res.json()}catch(x){throw new Error('resposta inesperada do Jamendo')}
-  if(!d||!d.headers||!Array.isArray(d.results)){
-    const m=d&&d.headers&&d.headers.error_message;
-    const e=new Error(m||'resposta inesperada do Jamendo');if(/client|key|invalid|auth/i.test(m||''))e.status=401;throw e}
-  if(d.headers.status&&d.headers.status!=='success'){
-    const m=d.headers.error_message||'erro do Jamendo',e=new Error(m);if(/client|key|invalid|auth/i.test(m))e.status=401;throw e}
-  /* plano B: se a faixa não trouxer "audio", tenta o link de download liberado */
-  d.results.forEach(t=>{if(t&&!t.audio&&t.audiodownload&&t.audiodownload_allowed!==false)t.audio=t.audiodownload});
-  const bons=d.results.filter(t=>t&&t.audio&&t.name);
-  scLast={n:d.results.length,ok:bons.length,fc:d.headers.results_fullcount!=null};
-  return bons;
-}
-/* busca resistente: o Jamendo às vezes responde "0 faixas" sem motivo (já documentado por outros projetos).
-   Por isso cada variante é tentada até 3 vezes (só repete se a lista veio vazia e sem contagem total),
-   e se o filtro "tags" continuar vazio, tenta tags flexíveis e depois busca por texto. */
-async function jmFetch(p){
-  const espera=ms=>new Promise(o=>setTimeout(o,ms));
-  const v=[p];
-  if(p.tags){const t=String(p.tags),txt=t.replace(/[+\s]+/g,' ').trim();
-    v.push({fuzzytags:t,instr:p.instr},{search:txt,instr:p.instr});
-    if(p.instr)v.push({search:txt});}
-  for(const q of v){
-    for(let i=0;i<3;i++){
-      const r=await jmQuery(q);
-      if(r.length)return r;
-      if(scLast.fc||scLast.n>0)break;   // vazio "de verdade" (ou só sem áudio): não adianta repetir
-      await espera(400);
-    }
-  }
-  /* plano final: com todos os filtros vazios, pede as mais populares (sem filtro) e filtra aqui no app */
-  if(!p.tags&&!p.namesearch&&!p.search)return [];
-  let w=await jmQuery({wide:true});
-  if(!w.length)w=await jmQuery({wide:true,nomi:true});   // 2ª tentativa: pedido o mais simples possível
-  if(!w.length)return [];
-  const ws=(p.tags?String(p.tags):String(p.namesearch||p.search||'')).toLowerCase().split(/[\s+]+/).filter(Boolean);
-  const inst=t=>!p.instr||String((t.musicinfo&&t.musicinfo.vocalinstrumental)||'').toLowerCase()==='instrumental';
-  const txt=t=>(String(t.name||'')+' '+String(t.artist_name||'')+' '+JSON.stringify((t.musicinfo&&t.musicinfo.tags)||{})).toLowerCase();
-  let k=w.filter(t=>inst(t)&&ws.some(x=>txt(t).includes(x)));
-  const aprox=!k.length;
-  if(aprox){
-    if(!p.tags)return [];            // busca por nome: não inventa resultado
-    k=w.filter(inst);if(!k.length)k=w;
-  }
-  scLast={n:w.length,ok:k.length,fc:true,aprox};
-  return k.slice(0,15);
-}
-
-/* --- avisos --- */
-function scNoKey(from){
-  const m='Client ID do Jamendo não configurado. Abra o Painel de Criptografia (⚙) e preencha “Client ID do Áudio (Jamendo)”.';
-  scMsg(m,true);$('#sc-syncs').textContent=scSt.sync?m:'';
-  log('Áudio: Client ID do Jamendo não configurado','w');
-  if(from==='sync')say('Para sincronizar a música com o foco, preciso do Client ID do Jamendo no painel de configurações (⚙), Senhor Stark.','u');
-}
-function scFail(e){const t=fail('jamendo',e);scMsg(t.usuario,e&&(e.status===401||e.code==='nokey'));return t}
+/* --- sincronia: texto de estado --- */
 function scRefresh(){   // chamado após salvar/apagar chaves
-  scMsg('');$('#sc-syncs').textContent=scSt.sync?(scKey()?'Ao iniciar o foco, a música começa sozinha (instrumental lofi + ambient se não houver fila).':'Falta o Client ID do Jamendo no painel ⚙.'):'';
+  scMsg('');$('#sc-syncs').textContent=scSt.sync?'Ao iniciar o foco, a sua biblioteca começa a tocar (embaralhada).':'';
 }
 
 /* --- interface --- */
 function scShow(){
   const t=scCur,c=$('#sc-cov'),u=t&&scHttps(t.image||t.album_image);
   $('#sc-title').textContent=t?t.name:'Nenhuma faixa carregada';
-  $('#sc-art').textContent=t?(t.artist_name||''):'Busque uma tag ao lado';
+  $('#sc-art').textContent=t?(t.artist_name||''):'Toque em 📂 Pasta';
   if(u){c.style.backgroundImage='url("'+u.replace(/["\\\n]/g,'')+'")';c.textContent=''}else{c.style.backgroundImage='';c.textContent='♪'}
 }
 function scUI(){
@@ -2035,7 +1931,7 @@ function scResume(){scClearFade();aud.volume=scSt.vol;scTry(aud.play())}
 function scToggle(){
   if(!aud.getAttribute('src')){
     if(scQ.length)return scPlay(scI<0?0:scI);
-    return scSearch(($('#sc-q').value||'').trim()||'lofi',true);   // sem fila: busca e toca
+    return scLoadLib({play:true});   // sem fila: carrega a biblioteca e toca
   }
   if(aud.paused||aud.ended)scResume();else{scClearFade();aud.pause()}
 }
@@ -2050,42 +1946,17 @@ function scFadeOut(ms){   // baseado em relógio (continua correto mesmo com a a
   },60);
 }
 
-/* --- busca --- */
-async function scSearch(q,auto){
-  q=String(q||'').trim();
-  if(!q)return scMsg('Digite uma tag ou o nome de uma faixa.');
-  if(!scKey())return scNoKey();
-  if(scBusy)return;scBusy=true;scMsg('Buscando “'+q+'”…');
-  try{
-    const lq=q.toLowerCase();let r;
-    if(SC_TAGS.includes(lq))r=await jmFetch(lq==='instrumental'?{tags:'lofi+ambient',instr:true}:{tags:lq});
-    else{
-      r=await jmFetch({namesearch:q});                                   // texto livre: nome da faixa
-      if(!r.length)r=await jmFetch({search:q});                          // plano B: busca geral
-      if(!r.length&&/^[\p{L}\d ]+$/u.test(q))r=await jmFetch({tags:lq}); // plano C: trata como tag(s)
-    }
-    scQ=r;scI=-1;scRender();
-    [...$('#sc-chips').children].forEach(b=>b.classList.toggle('on',b.dataset.t===lq));
-    if(!r.length){scMsg('Nada para “'+q+'”, Senhor Stark. '+(scLast.n>0?'O Jamendo devolveu '+scLast.n+' faixa(s), mas nenhuma com áudio liberado para o seu Client ID; ao que parece, até a acústica exige credenciais.':'O Jamendo respondeu 0 faixas mesmo após várias tentativas (a chave foi aceita). Ele às vezes oscila; tente de novo em instantes, pois até os melhores servidores têm dias de silêncio.'));log('Jamendo: nenhuma faixa para “'+q+'”','w')}
-    else{scMsg(scLast.aprox?'O filtro por tag do Jamendo não respondeu, Senhor Stark; improvisei com as faixas mais populares do momento. Improvisar é uma das minhas especialidades.':'');log('Jamendo: '+r.length+' faixas para “'+q+'”'+(scLast.aprox?' (aproximado: mais populares)':''),'n');if(auto)scPlay(0)}
-  }catch(e){scFail(e)}finally{scBusy=false}
-}
-async function scAuto(){   // fila automática do modo foco: instrumental, lofi + ambient
-  if(scBusy)return;scBusy=true;scMsg('Sincronia de foco: buscando faixas instrumentais…');
-  try{
-    const r=await jmFetch({tags:'lofi+ambient',instr:true});
-    if(!r.length){scMsg('Nenhuma faixa instrumental encontrada agora. Busque manualmente no Sonic Center.');log('Jamendo: fila de foco vazia','w');return}
-    scQ=r;scI=-1;scRender();scMsg('');
-    log('Fila de foco carregada: '+r.length+' faixas instrumentais (lofi + ambient)','n');
-    if(pRun&&pPh==='f')scPlay(0);   // só toca se o foco ainda estiver em andamento
-  }catch(e){scFail(e)}finally{scBusy=false}
+/* --- fila automática do modo foco: biblioteca embaralhada --- */
+async function scAuto(){
+  const n=await scLoadLib({shuffle:true});
+  if(!n){scMsg('Sincronia de foco: a biblioteca está vazia. Adicione músicas em “📂 Pasta”.');log('Fila de foco vazia (biblioteca local)','w');return}
+  if(pRun&&pPh==='f')scPlay(0);   // só toca se o foco ainda estiver em andamento
 }
 
 /* --- ganchos chamados pelo Pomodoro (só agem com a sincronia ligada) --- */
 scHook={
   focusPlay(){
     if(!scSt.sync)return;
-    if(!scKey())return scNoKey('sync');
     if(aud.getAttribute('src'))scResume();else scAuto();
   },
   focusPause(){
@@ -2117,10 +1988,6 @@ function scTime(){
 
 /* --- controles --- */
 $('#sc-pp').onclick=scToggle;$('#sc-next').onclick=scNext;$('#sc-prev').onclick=scPrev;
-$('#sc-go').onclick=()=>scSearch($('#sc-q').value);
-$('#sc-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();scSearch($('#sc-q').value)}});
-$('#sc-cfg').onclick=openCfg;
-SC_TAGS.forEach(t=>{const b=document.createElement('button');b.textContent=t;b.dataset.t=t;b.onclick=()=>{$('#sc-q').value=t;scSearch(t)};$('#sc-chips').appendChild(b)});
 const scBar=$('#sc-bar');let scSeek=false;
 function scSeekTo(e){const d=aud.duration;if(!isFinite(d)||d<=0)return;const r=scBar.getBoundingClientRect();aud.currentTime=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*d}
 scBar.addEventListener('pointerdown',e=>{scSeek=true;try{scBar.setPointerCapture(e.pointerId)}catch(_){}scSeekTo(e);e.preventDefault()});
@@ -2136,12 +2003,281 @@ scVol.addEventListener('change',scSave);
 const scSy=$('#sc-sync');scSy.checked=scSt.sync;
 scSy.addEventListener('change',()=>{
   scSt.sync=scSy.checked;scSave();log('Sincronia de áudio com o foco: '+(scSt.sync?'ativada':'desativada'),'n');
-  scRefresh();if(scSt.sync&&!scKey())scNoKey('sync');
+  scRefresh();
 });
 try{if('mediaSession' in navigator){const ms=navigator.mediaSession;
   ms.setActionHandler('play',scToggle);ms.setActionHandler('pause',scToggle);ms.setActionHandler('nexttrack',scNext);ms.setActionHandler('previoustrack',scPrev)}}catch(e){}
 scRefresh();scShow();scUI();
-log('Sistema de áudio inicializado (Jamendo)'+(scKey()?'':' — aguardando Client ID'),'n');
+log('Sistema de áudio inicializado (músicas do aparelho)','n');
+
+/* ===== MÚSICAS DO APARELHO: arquivos escolhidos pelo usuário, guardados no IndexedDB (banco jarvis_music) =====
+   Entram na mesma fila (scQ) e no mesmo <audio>, então tudo do Sonic Center funciona igual. Não vão para o backup JSON. */
+const LDB={p:null,
+  open(){return this.p||(this.p=new Promise((ok,no)=>{if(!window.indexedDB)return no(new Error('sem IndexedDB'));const r=indexedDB.open('jarvis_music',2);
+    r.onupgradeneeded=()=>{const d=r.result;['t','m'].forEach(n=>{if(!d.objectStoreNames.contains(n))d.createObjectStore(n,{keyPath:'id'})})};
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error);r.onblocked=()=>no(new Error('bloqueado'))}))},
+  async run(st,m,f){const d=await this.open();return new Promise((ok,no)=>{const tx=d.transaction(st,m);let q;
+    try{q=f(tx)}catch(e){try{tx.abort()}catch(_){}return no(e)}
+    tx.oncomplete=()=>ok(q&&q.result);tx.onerror=tx.onabort=e=>no(tx.error||(e&&e.target&&e.target.error)||new Error('falha'))})},
+  all(n){return this.run(n,'readonly',tx=>tx.objectStore(n).getAll())},
+  keys(n){return this.run(n,'readonly',tx=>tx.objectStore(n).getAllKeys())},
+  putMeta(a){return this.run('m','readwrite',tx=>{const o=tx.objectStore('m');a.forEach(x=>o.put(x))})},
+  putBoth(ts,ms){return this.run(['t','m'],'readwrite',tx=>{const a=tx.objectStore('t'),b=tx.objectStore('m');ts.forEach(x=>a.put(x));ms.forEach(x=>b.put(x))})},
+  clear(){return this.run(['t','m'],'readwrite',tx=>{tx.objectStore('t').clear();tx.objectStore('m').clear()})}
+};
+let scUrls=[];
+const scLMsg=t=>{$('#sc-ln').textContent=t};
+const scAudioOk=f=>/^audio\//i.test(f.type||'')||/\.(mp3|m4a|aac|ogg|opus|oga|wav|flac|weba)$/i.test(f.name||'');
+const scWait=ms=>new Promise(r=>setTimeout(r,ms));
+function scLInfo(nome,rel){   // "Artista - Título.mp3" -> {name, artist}; sem artista no nome, usa o nome da pasta
+  let n=String(nome||'').replace(/\.[a-z0-9]{2,5}$/i,'').replace(/_/g,' ').trim(),a='';
+  const ps=String(rel||'').split('/');const pasta=ps.length>1?ps[ps.length-2].replace(/_/g,' ').trim():'';
+  const m=n.match(/^(.{1,60}?)\s+[-–]\s+(.+)$/);if(m){a=m[1].trim();n=m[2].trim()}
+  return{name:n||'Faixa sem nome',artist:a||pasta||'No aparelho'};
+}
+/* --- tags e capas embutidas: ID3 (mp3), MP4/M4A e FLAC; o resto cai no nome do arquivo --- */
+function scTxt(d){
+  if(!d.length)return'';const e=d[0];let b=d.subarray(1),lab='iso-8859-1';
+  if(e===1){if(b[0]===254&&b[1]===255){lab='utf-16be';b=b.subarray(2)}else{lab='utf-16le';if(b[0]===255&&b[1]===254)b=b.subarray(2)}}
+  else if(e===2)lab='utf-16be';else if(e===3)lab='utf-8';
+  try{return new TextDecoder(lab).decode(b).split('\0')[0].trim()}catch(x){return''}
+}
+function scImgBlob(u,mime){
+  const t=u[0]===255&&u[1]===216?'image/jpeg':u[0]===137&&u[1]===80?'image/png':/^image\/(jpeg|png|webp|gif)$/.test(mime||'')?mime:'';
+  return t?new Blob([u],{type:t}):null;
+}
+function scApic(d,v2){
+  const e=d[0];let i=1,mime='';
+  if(v2){mime='image/'+String.fromCharCode(d[1],d[2],d[3]).toLowerCase();i=4}
+  else{let j=i;while(j<d.length&&d[j]!==0)j++;mime=String.fromCharCode(...d.subarray(i,j)).toLowerCase();i=j+1}
+  i++;
+  if(e===0||e===3){while(i<d.length&&d[i]!==0)i++;i++}else{while(i+1<d.length&&!(d[i]===0&&d[i+1]===0))i+=2;i+=2}
+  return i<d.length?scImgBlob(d.subarray(i),mime):null;
+}
+async function scTagsId3(f){
+  const h=new Uint8Array(await f.slice(0,10).arrayBuffer());
+  if(h[0]!==73||h[1]!==68||h[2]!==51)return null;
+  const ver=h[3],sy=(a,o)=>((a[o]&127)<<21)|((a[o+1]&127)<<14)|((a[o+2]&127)<<7)|(a[o+3]&127);
+  const sz=sy(h,6),b=new Uint8Array(await f.slice(10,10+Math.min(sz,6291456)).arrayBuffer());
+  const o={},il=ver===2?3:4,hl=ver===2?6:10;let p=0;
+  if((h[5]&64)&&ver>=3)p=ver===4?sy(b,0):((b[0]<<24)|(b[1]<<16)|(b[2]<<8)|b[3])+4;
+  while(p+hl<=b.length&&b[p]!==0){
+    const id=String.fromCharCode(...b.subarray(p,p+il));
+    const n=ver===2?((b[p+3]<<16)|(b[p+4]<<8)|b[p+5]):ver===4?sy(b,p+4):(b[p+4]*16777216+((b[p+5]<<16)|(b[p+6]<<8)|b[p+7]));
+    const a=p+hl,z=a+n;if(n<=0||z>b.length)break;const d=b.subarray(a,z);
+    if(id==='TIT2'||id==='TT2')o.title=scTxt(d);else if(id==='TPE1'||id==='TP1')o.artist=scTxt(d);
+    else if((id==='APIC'||id==='PIC')&&!o.cover)o.cover=scApic(d,ver===2);
+    p=z;
+  }
+  return o;
+}
+async function scTagsMp4(f){
+  const mk=(b,s,e)=>{const r=[];let p=s;while(p+8<=e){const n=b[p]*16777216+((b[p+1]<<16)|(b[p+2]<<8)|b[p+3]),t=String.fromCharCode(b[p+4],b[p+5],b[p+6],b[p+7]);if(n<8||p+n>e)break;r.push({t,s:p+8,e:p+n});p+=n}return r};
+  let pos=0;
+  for(let k=0;k<40&&pos+8<=f.size;k++){
+    const v=new DataView(await f.slice(pos,pos+16).arrayBuffer());
+    let n=v.getUint32(0),hl=8;const t=String.fromCharCode(v.getUint8(4),v.getUint8(5),v.getUint8(6),v.getUint8(7));
+    if(n===1){n=v.getUint32(8)*4294967296+v.getUint32(12);hl=16}else if(n===0)n=f.size-pos;
+    if(n<8)return null;
+    if(t==='moov'){
+      if(n-hl>12582912)return null;
+      const b=new Uint8Array(await f.slice(pos+hl,pos+n).arrayBuffer()),o={};
+      const ud=mk(b,0,b.length).find(x=>x.t==='udta'),me=ud&&mk(b,ud.s,ud.e).find(x=>x.t==='meta'),il=me&&mk(b,me.s+4,me.e).find(x=>x.t==='ilst');
+      if(!il)return o;
+      mk(b,il.s,il.e).forEach(it=>{
+        const dt=mk(b,it.s,it.e).find(x=>x.t==='data');if(!dt)return;const d=b.subarray(dt.s+8,dt.e);
+        if(it.t==='\u00a9nam')o.title=new TextDecoder().decode(d).trim();
+        else if(it.t==='\u00a9ART')o.artist=new TextDecoder().decode(d).trim();
+        else if(it.t==='covr'&&!o.cover)o.cover=scImgBlob(d,'');
+      });
+      return o;
+    }
+    pos+=n;
+  }
+  return null;
+}
+async function scTagsFlac(f){
+  if(String.fromCharCode(...new Uint8Array(await f.slice(0,4).arrayBuffer()))!=='fLaC')return null;
+  const o={};let pos=4;
+  for(let k=0;k<64;k++){
+    const h=new Uint8Array(await f.slice(pos,pos+4).arrayBuffer());if(h.length<4)break;
+    const last=h[0]&128,ty=h[0]&127,n=(h[1]<<16)|(h[2]<<8)|h[3];
+    if((ty===6||ty===4)&&n<12582912){
+      const b=new Uint8Array(await f.slice(pos+4,pos+4+n).arrayBuffer()),v=new DataView(b.buffer);
+      if(ty===6&&!o.cover){let i=4;const ml=v.getUint32(i);i+=4;const mime=String.fromCharCode(...b.subarray(i,i+ml)).toLowerCase();i+=ml;const dl=v.getUint32(i);i+=4+dl+16;const dn=v.getUint32(i);i+=4;o.cover=scImgBlob(b.subarray(i,i+dn),mime)}
+      if(ty===4){let i=4+v.getUint32(0,true);const c=v.getUint32(i,true);i+=4;for(let q=0;q<c&&i<b.length;q++){const l=v.getUint32(i,true);const kv=new TextDecoder().decode(b.subarray(i+4,i+4+l));i+=4+l;const e=kv.indexOf('=');if(e>0){const kk=kv.slice(0,e).toUpperCase(),vv=kv.slice(e+1).trim();if(kk==='TITLE')o.title=vv;else if(kk==='ARTIST')o.artist=vv}}}
+    }
+    if(last)break;pos+=4+n;
+  }
+  return o;
+}
+async function scThumb(blob){   // reduz a capa para 192×192 (≈10 KB), para a biblioteca ficar leve
+  let url='';
+  try{
+    url=URL.createObjectURL(blob);
+    const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('img'));i.src=url});
+    const w=img.naturalWidth,h=img.naturalHeight,m=Math.min(w,h);if(!m)return null;
+    const c=document.createElement('canvas');c.width=c.height=192;c.getContext('2d').drawImage(img,(w-m)/2,(h-m)/2,m,m,0,0,192,192);
+    return await new Promise(ok=>c.toBlob(b=>ok(b),'image/jpeg',.82));
+  }catch(e){return null}finally{if(url)URL.revokeObjectURL(url)}
+}
+async function scMeta(blob,base){   // nunca falha: sem tags, devolve o nome do arquivo e sem capa
+  let t=null;
+  try{
+    const h=new Uint8Array(await blob.slice(0,12).arrayBuffer()),q=(a,b)=>String.fromCharCode(...h.subarray(a,b));
+    if(q(0,3)==='ID3')t=await scTagsId3(blob);else if(q(4,8)==='ftyp')t=await scTagsMp4(blob);else if(q(0,4)==='fLaC')t=await scTagsFlac(blob);
+  }catch(e){t=null}
+  let cv=null;
+  try{if(t&&t.cover&&t.cover.size>200&&t.cover.size<12e6)cv=await scThumb(t.cover)}catch(e){}
+  if(!cv&&base.cp){try{cv=await base.cp}catch(e){}}
+  return{id:base.id,name:(t&&t.title)||base.name,artist:(t&&t.artist)||base.artist,cover:cv||null,v:2};
+}
+
+async function scLoadLib(opt){   // monta a fila com a biblioteca; opt.play toca, opt.shuffle embaralha
+  opt=opt||{};
+  try{
+    const rows=await LDB.all('t');
+    if(!rows.length){scLMsg('Biblioteca local: vazia.');scMsg('Nenhuma música salva ainda. Toque em “📂 Pasta”.');return 0}
+    const mm=new Map((await LDB.all('m')).map(m=>[m.id,m]));
+    scUrls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});scUrls=[];
+    rows.sort((a,b)=>(a.t||0)-(b.t||0)||String(a.name).localeCompare(String(b.name)));
+    if(opt.shuffle)for(let i=rows.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[rows[i],rows[j]]=[rows[j],rows[i]]}
+    const q=rows.map(r=>{
+      const m=mm.get(r.id)||{},u=URL.createObjectURL(r.blob);scUrls.push(u);let im='';
+      if(m.cover){im=URL.createObjectURL(m.cover);scUrls.push(im)}
+      return{id:'L'+r.id,name:m.name||r.name,artist_name:m.artist||r.artist,audio:u,image:im,local:true};
+    });
+    scQ=q;scI=-1;scRender();scMsg('');
+    scLMsg('Biblioteca local: '+q.length+' faixa'+(q.length>1?'s':'')+'.');
+    if(opt.play)scPlay(0);
+    log('Biblioteca local carregada: '+q.length+' faixas','n');
+    return q.length;
+  }catch(e){scLMsg('Biblioteca local indisponível neste navegador.');scMsg('Não consegui acessar o armazenamento local de músicas.');return 0}
+}
+async function scAddFiles(list){
+  const all=[...list],fs=all.filter(scAudioOk);
+  if(!fs.length){scMsg('Nenhum arquivo de áudio reconhecido.');return}
+  if(scBusy){scMsg('Aguarde: ainda estou importando.');return}
+  scBusy=true;let wl=null;
+  try{
+    try{if(navigator.wakeLock)wl=await navigator.wakeLock.request('screen')}catch(e){}   // tela acesa durante a importação
+    const idOf=f=>f.name+'|'+f.size+'|'+(f.lastModified||0);
+    let have=new Set();try{have=new Set(await LDB.keys('t'))}catch(e){}
+    const rel=f=>f.webkitRelativePath||f.name;
+    const novos=fs.filter(f=>!have.has(idOf(f))).sort((a,b)=>rel(a).localeCompare(rel(b),'pt',{numeric:true}));
+    if(!novos.length){scMsg('Essas músicas já estavam na biblioteca.');await scLoadLib({play:!aud.getAttribute('src')||aud.paused});return}
+    const imgs=new Map(),tc=new Map(),dirOf=f=>(f.webkitRelativePath||'').replace(/\/[^/]*$/,'');
+    all.forEach(f=>{if(f.webkitRelativePath&&/(^|\/)(cover|folder|front|album|capa)\.(jpe?g|png|webp)$/i.test(f.webkitRelativePath))imgs.set(dirOf(f),f)});
+    const dirThumb=d=>{if(!imgs.has(d))return null;if(!tc.has(d))tc.set(d,scThumb(imgs.get(d)));return tc.get(d)};
+    const T0=Date.now(),L=16;let n=0,quota=false;
+    for(let i=0;i<novos.length;i+=L){
+      const ch=novos.slice(i,i+L);
+      const ms=await Promise.all(ch.map(f=>{const x=scLInfo(f.name,f.webkitRelativePath);return scMeta(f,{id:idOf(f),name:x.name,artist:x.artist,cp:dirThumb(dirOf(f))})}));
+      const ts=ch.map((f,k)=>{const x=scLInfo(f.name,f.webkitRelativePath);return{id:idOf(f),blob:f,t:T0+i+k,name:x.name,artist:x.artist}});
+      try{await LDB.putBoth(ts,ms);n+=ts.length}catch(e){quota=true;break}
+      scMsg('Importando '+Math.min(i+L,novos.length)+' de '+novos.length+'…');
+      await scWait(0);
+    }
+    if(n)await scLoadLib({play:!aud.getAttribute('src')||aud.paused});
+    scMsg(quota?'Salvei '+n+' de '+novos.length+'. O armazenamento do aparelho pode estar cheio.':'');
+  }finally{scBusy=false;try{wl&&wl.release()}catch(e){}}
+}
+let scUp=false;
+async function scUpgrade(){   // músicas já salvas sem capa/título: lê das cópias guardadas, sem precisar reescolher a pasta
+  if(scUp)return;scUp=true;
+  try{
+    const have=new Set(await LDB.keys('m')),rows=(await LDB.all('t')).filter(r=>!have.has(r.id));
+    for(let i=0;i<rows.length;i+=16){
+      const ms=await Promise.all(rows.slice(i,i+16).map(r=>scMeta(r.blob,{id:r.id,name:r.name,artist:r.artist})));
+      await LDB.putMeta(ms);
+      const mp=new Map(scQ.map(x=>[x.id,x]));
+      ms.forEach(m=>{const it=mp.get('L'+m.id);if(!it)return;it.name=m.name;it.artist_name=m.artist;if(m.cover){it.image=URL.createObjectURL(m.cover);scUrls.push(it.image)}});
+      scLMsg('Lendo capas e títulos… '+Math.min(i+16,rows.length)+' de '+rows.length);
+      await scWait(20);
+    }
+    if(rows.length){if(scQ.length&&scQ[0].local){scRender();scShow()}scLMsg('Biblioteca local: '+(have.size+rows.length)+' faixas.');log('Capas e títulos lidos: '+rows.length+' faixas','n')}
+  }catch(e){}finally{scUp=false}
+}
+$('#sc-add').onclick=()=>$('#sc-file').click();
+$('#sc-dirb').onclick=()=>$('#sc-dir').click();
+$('#sc-dir').onchange=e=>{const l=e.target.files;if(l&&l.length)scAddFiles(l);e.target.value=''};
+$('#sc-file').onchange=e=>{const l=e.target.files;if(l&&l.length)scAddFiles(l);e.target.value=''};
+$('#sc-lib').onclick=()=>scLoadLib({play:true});
+$('#sc-shuf').onclick=()=>scLoadLib({play:true,shuffle:true});
+$('#sc-lclr').onclick=async()=>{
+  if(!confirm('Apagar todas as músicas salvas no Jarvis? Os arquivos originais do aparelho não são afetados.'))return;
+  try{await LDB.clear()}catch(e){}
+  if(scCur&&scCur.local){aud.pause();aud.removeAttribute('src');aud.load();scCur=null;scQ=[];scI=-1;scRender();scShow();scUI()}
+  scUrls.forEach(u=>{try{URL.revokeObjectURL(u)}catch(e){}});scUrls=[];scLMsg('Biblioteca local: vazia.');log('Biblioteca local apagada','n');
+};
+LDB.all('t').then(r=>{if(r&&r.length){scLMsg('Biblioteca local: '+r.length+' faixa'+(r.length>1?'s':'')+' salva'+(r.length>1?'s':'')+'.');setTimeout(scUpgrade,1500)}}).catch(()=>{});
+C.musicas=C.musica=()=>{say('Carregando a sua biblioteca, Senhor Stark.','ok');scLoadLib({play:true}).then(n=>{if(!n)say('A biblioteca está vazia. Use “📂 Pasta” no Sonic Center.','e')})};
+C.embaralhar=()=>{scLoadLib({play:true,shuffle:true}).then(n=>{say(n?'Modo aleatório, Senhor Stark.':'A biblioteca está vazia.',n?'ok':'e')})};
+
+/* ===== PROTOCOLO FESTA: batidas e cores sincronizadas com a música =====
+   Um AnalyserNode lê o mesmo <audio> do Sonic Center (blob local, sem bloqueio de CORS). Batida = pico de graves (40–160 Hz)
+   acima da média recente, com intervalo mínimo de 380 ms (máx. ~2,6 flashes/s). A cor base segue o "brilho" do som
+   (grave = rosa/roxo, agudo = amarelo/laranja) e salta a cada batida. Com "reduzir movimento" no sistema, o flash cai a 25%. */
+const FE={on:false,ctx:null,an:null,f:null,cv:null,x:null,rx:null,raf:0,h:200,th:200,avg:0,prev:0,last:0,beat:0,tc:0,t0:0,
+  red:!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)};
+function feGraph(){
+  if(FE.an)return true;
+  try{
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
+    const c=new AC(),src=c.createMediaElementSource(aud),an=c.createAnalyser();
+    an.fftSize=1024;an.smoothingTimeConstant=.5;src.connect(an);an.connect(c.destination);
+    FE.ctx=c;FE.an=an;FE.f=new Uint8Array(an.frequencyBinCount);return true;
+  }catch(e){return false}
+}
+function feSize(){const c=FE.cv;if(!c)return;c.width=Math.max(160,Math.round(innerWidth/2));c.height=Math.max(160,Math.round(innerHeight/2))}
+function feColors(){
+  const r=document.documentElement.style,h=Math.round(FE.h)%360;
+  r.setProperty('--cy','hsl('+h+',100%,60%)');r.setProperty('--or','hsl('+((h+150)%360)+',100%,62%)');r.setProperty('--ln','hsla('+h+',100%,60%,.4)');
+}
+function feLoop(t){
+  if(!FE.on)return;FE.raf=requestAnimationFrame(feLoop);
+  const dt=Math.min(100,FE.t0?t-FE.t0:16);FE.t0=t;
+  const c=FE.cv,x=FE.x,W=c.width,H=c.height,f=FE.f;x.clearRect(0,0,W,H);
+  const play=!aud.paused&&!aud.ended&&FE.ctx.state==='running';
+  if(play){
+    FE.an.getByteFrequencyData(f);
+    const nb=Math.max(2,Math.round(160/(FE.ctx.sampleRate/FE.an.fftSize)));let lo=0;
+    for(let i=1;i<=nb;i++)lo+=f[i];lo/=nb;
+    let sw=0,sm=0;for(let i=1;i<f.length;i++){sw+=f[i]*i;sm+=f[i]}
+    FE.th=(330-Math.min(1,(sm>0?sw/sm/f.length:0)*5)*290)%360;
+    FE.avg=FE.avg*.97+lo*.03;
+    if(lo>Math.max(FE.avg*1.22,70)&&lo-FE.prev>3&&t-FE.last>380){FE.last=t;FE.beat=1;if(!FE.red)FE.h+=24}
+    FE.prev=lo;
+  }
+  const d=((FE.th-FE.h+540)%360)-180;FE.h=(FE.h+d*Math.min(1,dt/900)+360)%360;
+  FE.beat=Math.max(0,FE.beat-dt/520);
+  if(t-FE.tc>130){FE.tc=t;feColors()}
+  const h=Math.round(FE.h)%360,b=FE.beat*(FE.red?.25:1);
+  if(b>.01){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'hsla('+h+',100%,60%,0)');g.addColorStop(1,'hsla('+h+',100%,60%,'+(b*.55).toFixed(3)+')');x.fillStyle=g;x.fillRect(0,0,W,H)}
+  if(play){const n=28,bw=W/n;for(let i=0;i<n;i++){const v=f[1+Math.floor(Math.pow(i/n,1.7)*f.length*.6)]/255,bh=v*H*.3*(1+FE.beat*.25*(FE.red?.25:1));x.fillStyle='hsla('+((h+i*6)%360)+',100%,60%,.5)';x.fillRect(i*bw+1,H-bh,bw-2,bh)}}
+  if(FE.rx)FE.rx.style.transform='scale('+(1+b*.28).toFixed(3)+')';
+}
+function feBtn(on){const b=$('#sc-fest');b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false')}
+function feStop(){
+  if(!FE.on)return;FE.on=false;cancelAnimationFrame(FE.raf);
+  if(FE.cv)FE.cv.style.display='none';
+  ['--cy','--or','--ln'].forEach(k=>document.documentElement.style.removeProperty(k));
+  if(FE.rx)FE.rx.style.transform='';feBtn(false);
+}
+async function feStart(){
+  if(FE.on)return;
+  if(!feGraph()){say('Este navegador não deixa o Jarvis ouvir o áudio para sincronizar as batidas, Senhor Stark.','er');return}
+  try{await FE.ctx.resume()}catch(e){}
+  if(!FE.cv){const c=document.createElement('canvas');c.id='festa-cv';c.setAttribute('aria-hidden','true');c.style.cssText='position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:6;mix-blend-mode:screen';document.body.appendChild(c);FE.cv=c;FE.x=c.getContext('2d');FE.rx=document.querySelector('.reactor');window.addEventListener('resize',feSize)}
+  FE.cv.style.display='block';feSize();FE.on=true;FE.t0=0;FE.avg=0;FE.prev=0;FE.beat=0;feBtn(true);
+  FE.raf=requestAnimationFrame(feLoop);
+  if(aud.paused){
+    if(aud.getAttribute('src'))scResume();
+    else{const n=await scLoadLib({play:true,shuffle:true});if(!n)say('A festa está pronta, mas a biblioteca está vazia. Adicione músicas em “📂 Pasta”.','er')}
+  }
+}
+aud.addEventListener('playing',()=>{if(FE.ctx&&FE.ctx.state==='suspended')FE.ctx.resume().catch(()=>{})});
+$('#sc-fest').onclick=()=>{if(FE.on){feStop();log('PROTOCOLO FESTA encerrado','n')}else{feStart();log('PROTOCOLO FESTA em andamento','w')}};
 
 /* clima */
 const WE={Clear:'☀',Clouds:'☁',Rain:'🌧',Drizzle:'🌦',Thunderstorm:'⛈',Snow:'❄',Mist:'🌫',Fog:'🌫',Haze:'🌫'};
