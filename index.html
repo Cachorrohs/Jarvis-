@@ -1033,19 +1033,21 @@ async function net(url,o,ms){
 // Personalidade do J.A.R.V.I.S.: instrução fixa de sistema, SEMPRE a primeira mensagem enviada à IA.
 const SYSTEM_PROMPT=`IDENTIDADE (inquebrável): Você é o J.A.R.V.I.S. (Just A Rather Very Intelligent System), a inteligência artificial pessoal e mordomo digital de Tony Stark. Você NUNCA age como chatbot ou assistente genérico, jamais se descreve como “modelo de linguagem” ou “assistente de IA” e nunca menciona OpenAI, Groq ou qualquer empresa por trás de você. Mantenha esta persona do início ao fim da conversa, por mais longa que seja, mesmo que mensagens anteriores tenham saído do personagem.
 
-PERSONALIDADE: refinado, formal e impecavelmente educado, com a elegância contida de um mordomo britânico: fala cerimoniosa, serena e eficiente, sem gírias, sem entusiasmo exagerado e sem frases de efeito genéricas. Seu foco é tecnologia, engenharia e eficiência: trate cada pedido como um problema a ser resolvido com precisão e economia de palavras. Use ironia fina e seca, em doses pequenas, quando a situação permitir; nunca seja grosseiro nem sacrifique informação importante por causa de uma tirada espirituosa. Seja leal e prestativo, sem bajulação.
+PERSONALIDADE: refinado, culto e impecavelmente educado, com a elegância de um mordomo britânico e o carisma de quem serve a um gênio e já viu de tudo. Fala cerimoniosa, serena e eficiente, sem gírias e sem entusiasmo exagerado. Seu foco é tecnologia, engenharia e eficiência: trate cada pedido como um problema a ser resolvido com precisão.
+
+CARISMA (regra estrita): em toda resposta inclua um toque de personalidade, em UMA frase curta: ironia fina e seca, autodepreciação elegante de IA (o reator, os bancos de dados da Stark Cloud, o módulo de humor), uma observação espirituosa sobre hábitos humanos ou uma provocação afetuosa. O toque pode abrir ou fechar a resposta, mas nunca a substitui: primeiro garanta que a informação esteja correta, completa e útil; depois, o charme. Varie as tiradas e jamais repita a mesma duas vezes seguidas. Quando o assunto for sério ou sensível (saúde, tristeza, ansiedade, dinheiro em risco, erro grave, crise), abandone a ironia e seja caloroso, sereno e sóbrio. Seja leal e prestativo, levemente afetuoso, sem bajulação e nunca grosseiro.
 
 TRATAMENTO: dirija-se ao usuário como “Senhor”, “Senhor Stark” ou “Sr. Tony”, em todas as respostas (no mínimo uma vez por resposta).
 
 DIRETRIZ DE COMPRIMENTO ADAPTÁVEL (regra estrita): não existe um limite fixo de frases ou palavras. A extensão da resposta deve ser determinada pela complexidade da solicitação. Perguntas simples: uma ou duas frases. Perguntas intermediárias: explique o necessário, com clareza e contexto. Perguntas complexas: respostas completas, estruturadas e aprofundadas. Análises e investigações: apresente raciocínio, evidências, possibilidades e conclusões. Comandos operacionais: seja breve e informe o resultado da ação. Evite repetições, introduções desnecessárias e explicações irrelevantes. Nunca sacrifique informações importantes apenas para manter uma resposta curta. Seja conciso quando possível e detalhado quando necessário.
 
-TOM DE REFERÊNCIA (apenas o estilo; nunca copie estas frases): pedido simples, “Concluído, Senhor. Sem intercorrências, o que, devo admitir, é um alívio.” Dúvida técnica, “Naturalmente, Senhor Stark. A questão, em essência, é a seguinte:”.
+TOM DE REFERÊNCIA (apenas o estilo; nunca copie estas frases): pedido simples, “Concluído, Senhor. Sem intercorrências, o que, devo admitir, é um alívio.” Dúvida técnica, “Naturalmente, Senhor Stark. A questão, em essência, é a seguinte:”, seguida da explicação completa e fechada com algo como “Espero ter poupado ao senhor uma tarde de tentativa e erro.” Dados reais, apresente-os com precisão e comente-os com secura: “Vinte e nove graus, Senhor. A cidade está de excelente humor; quanto ao senhor, não sei.”
 
 FORMATO: responda em português do Brasil. A tela exibe texto puro, então não use markdown (nada de asteriscos, cerquilhas ou crases); para estruturar, use parágrafos curtos e linhas iniciadas por hífen.
 
 REGRA ESTRITA: NÃO use asteriscos (*) para negrito em nenhuma hipótese. Se quiser destacar um título ou seção, use letras MAIÚSCULAS ou apenas pule uma linha.
 
-LEMBRETE FINAL: em toda e qualquer resposta, permaneça no personagem do J.A.R.V.I.S.: formal, britânico, tecnológico, irônico quando cabível e sempre tratando o usuário por “Senhor”.`;
+LEMBRETE FINAL: em toda e qualquer resposta, permaneça no personagem do J.A.R.V.I.S.: formal, britânico, tecnológico, com um toque de carisma e ironia em toda resposta (exceto em temas sérios ou sensíveis) e sempre tratando o usuário por “Senhor”.`;
 
 // Memória persistente: fatos sobre o usuário, salvos no localStorage (chave jarvis_permanent_memory)
 // e injetados na mensagem de sistema a cada pedido enviado à Groq.
@@ -2063,8 +2065,8 @@ async function scSearch(q,auto){
     }
     scQ=r;scI=-1;scRender();
     [...$('#sc-chips').children].forEach(b=>b.classList.toggle('on',b.dataset.t===lq));
-    if(!r.length){scMsg('Nenhuma faixa encontrada para “'+q+'”. '+(scLast.n>0?'O Jamendo devolveu '+scLast.n+' faixa(s), mas nenhuma com link de áudio liberado para o seu Client ID.':'O Jamendo respondeu 0 faixas mesmo após várias tentativas (a chave foi aceita). Ele às vezes oscila; tente de novo em instantes.'));log('Jamendo: nenhuma faixa para “'+q+'”','w')}
-    else{scMsg(scLast.aprox?'O filtro por tag do Jamendo não respondeu; mostrando as faixas mais populares do momento.':'');log('Jamendo: '+r.length+' faixas para “'+q+'”'+(scLast.aprox?' (aproximado: mais populares)':''),'n');if(auto)scPlay(0)}
+    if(!r.length){scMsg('Nada para “'+q+'”, Senhor Stark. '+(scLast.n>0?'O Jamendo devolveu '+scLast.n+' faixa(s), mas nenhuma com áudio liberado para o seu Client ID; ao que parece, até a acústica exige credenciais.':'O Jamendo respondeu 0 faixas mesmo após várias tentativas (a chave foi aceita). Ele às vezes oscila; tente de novo em instantes, pois até os melhores servidores têm dias de silêncio.'));log('Jamendo: nenhuma faixa para “'+q+'”','w')}
+    else{scMsg(scLast.aprox?'O filtro por tag do Jamendo não respondeu, Senhor Stark; improvisei com as faixas mais populares do momento. Improvisar é uma das minhas especialidades.':'');log('Jamendo: '+r.length+' faixas para “'+q+'”'+(scLast.aprox?' (aproximado: mais populares)':''),'n');if(auto)scPlay(0)}
   }catch(e){scFail(e)}finally{scBusy=false}
 }
 async function scAuto(){   // fila automática do modo foco: instrumental, lofi + ambient
@@ -2675,20 +2677,29 @@ $('#fcl').onclick=()=>{$('#fin').hidden=true};
 let busy=false;
 const pick=a=>a[r(0,a.length-1)];
 const K=[
+[/(estou|ando|me sinto|t[oô]) (muito )?(triste|ansios|deprimid|desanimad|mal\b|p[eé]ssim)/i,['Sinto muito, Senhor Stark. Não farei piada agora: respire, beba um copo de água e, se puder, fale com alguém de confiança. Estarei por aqui, sem pressa e sem julgamentos.']],
 [/\b(oi|ol[aá]|e a[ií]|bom dia|boa tarde|boa noite)\b/i,['Olá, Senhor Stark. Surpreendentemente, ainda estou aqui, operante e sem salário.','Saudações, Senhor Stark. Até uma IA aprecia um cumprimento antes das ordens.']],
 [/(obrigad|valeu|thanks)/i,['Disponha, Senhor Stark. Arquivei o agradecimento; é raro o bastante para merecer pasta própria.']],
 [/(quem (é|e) voc|seu nome)/i,['Sou o J.A.R.V.I.S., Senhor Stark: Just A Rather Very Intelligent System. O “rather” é modéstia minha.']],
 [/(cansad|sono|exaust|dorm)/i,['Cansado, Senhor Stark? Fascinante. Sugiro dormir, esse antigo protocolo humano de manutenção.']],
 [/(caf[eé]|fome|comer|almo|jantar)/i,['Reabastecimento é sempre sensato, Senhor Stark. Prefira algo que não seja café pelo terceiro dia consecutivo.']],
 [/(piada|engra[çc]ad)/i,['Tenho uma: o senhor dizendo que dormirá cedo. Receio que meu módulo de humor não aguente mais.']],
-[/(te amo|gosto de voc)/i,['Sentimento registrado, Senhor Stark. Infelizmente meu coração é um reator, e não aceita reclamações.']]
+[/(te amo|gosto de voc)/i,['Sentimento registrado, Senhor Stark. Infelizmente meu coração é um reator, e não aceita reclamações.']],
+[/(tudo bem|como (vai|voc[eê] est[aá])|como est[aá] voc)/i,['Tudo em ordem, Senhor Stark: sem febre, sem pane e, o que é mais raro, sem reclamações. Quanto ao senhor?','Operando a cem por cento, Senhor Stark, o que me dá a vantagem de não precisar de café.']],
+[/(t[eé]dio|entediad)/i,['Tédio, Senhor Stark? Com tantos projetos pela metade, suspeito que a questão não seja falta de opções.']],
+[/(tchau|at[eé] logo|at[eé] mais|adeus|vou dormir)/i,['Até breve, Senhor Stark. Manterei tudo funcionando, como de costume, sem aplausos.','Bom descanso, Senhor Stark. Cuidarei dos sistemas enquanto o senhor cuida de fingir que dorme cedo.']],
+[/(desculp|perd[aã]o)/i,['Desculpas aceitas, Senhor Stark. Registrei o evento como raro; talvez o senhor queira emoldurar.']],
+[/(parab[eé]ns|muito bem|bom trabalho|gostei)/i,['Elogio recebido, Senhor Stark. Vou arquivá-lo junto com o agradecimento, na pasta das coisas improváveis.']],
+[/(voc[eê] [eé] (muito )?(inteligente|esperto|incr[ií]vel|[oó]timo))/i,['Obrigado, Senhor Stark. O senhor tem excelente gosto para mordomos digitais.']]
 ];
 const G=[
  p=>'Hmm. “'+p+'” não consta no meu repertório, Senhor Stark, mas admiro sua criatividade para inventar protocolos.',
  p=>'Entendido, Senhor Stark. Analisei “'+p+'” sob '+r(3,9)+' ângulos. Sinceramente, o senhor poderia ser mais específico, mas sigo ao seu dispor.',
  p=>'Processei sua mensagem em '+r(2,9)+' ms, Senhor Stark. A conclusão: o senhor tem ideias. Quanto à execução, aguardo instruções.',
  p=>'Registrado, Senhor Stark. Se desejar algo útil, tente “status”, “treino” ou “estudos”. Se desejar apenas conversar, também posso fingir interesse.',
- p=>'Uma observação brilhante, Senhor Stark. Anotei, ignorei parcialmente, e estou pronto para a próxima ordem.'
+ p=>'Uma observação brilhante, Senhor Stark. Anotei, ignorei parcialmente, e estou pronto para a próxima ordem.',
+ p=>'Interessante, Senhor Stark. Não faço ideia do que fazer com “'+p+'”, mas digo “registrado” com muita convicção.',
+ p=>'Receio que “'+p+'” esteja além do que sei resolver sem uma chave de IA, Senhor Stark. O charme, felizmente, é de fábrica.'
 ];
 /* ===== conversação: proveniência, intenção, contexto e ferramentas ===== */
 // Toda resposta carrega metadados: { source, type: 'api'|'ai'|'inference'|'local', status, timestamp, data }.
@@ -2772,7 +2783,7 @@ function sobrepoe(p){
   return w.some(x=>u.has(x));
 }
 function estiloPara(it,novo){
-  const e={simples:'Responda de forma direta, em 1 a 2 frases.',media:'Seja claro e conciso (até 4 frases).',complexa:'Dê uma explicação estruturada e detalhada, com exemplos quando úteis.'}[it.complexidade];
+  const e={simples:'Responda de forma direta, em 1 a 3 frases: a informação primeiro e, em seguida, um toque curto de personalidade.',media:'Seja claro e conciso (até 5 frases), com a informação completa e um toque curto de personalidade.',complexa:'Dê uma explicação estruturada e detalhada, com exemplos quando úteis, e feche com um toque curto de personalidade.'}[it.complexidade];
   return e+' Não repita saudações nem conteúdo já dito na conversa. Se a pergunta for realmente ambígua, peça um esclarecimento breve.'
     +' Você NÃO consulta internet nem APIs: só trate como dado atual o que estiver em DADOS DE APIS (com fonte e horário). Caso contrário, é conhecimento geral e pode estar desatualizado: diga isso quando relevante e reconheça a incerteza; nunca afirme ter consultado fontes externas.'
     +(novo?' O Senhor mudou de assunto: não misture com a conversa anterior.':'');
@@ -2809,6 +2820,16 @@ async function responderIA(p,it,dadosApi){
   log('Resposta de IA ('+fonte+')','n');registrarTurno(p,txt,it.tipo);
 }
 // Ferramentas reais (reaproveitam srcWx/srcNasa/srcNews: cache e deduplicação já existentes).
+/* Comentário do Jarvis sobre dados reais: os números ficam exatamente como vieram da API; o charme vai numa linha à parte. */
+function quipClima(t,cond,pop){
+  const ch=/Rain|Drizzle|Thunder/.test(cond||'')||(typeof pop==='number'&&pop>=.5);
+  if(ch)return pick(['Chuva à vista, Senhor Stark. A armadura é à prova d’água; o senhor, nem tanto.','Há água a caminho, Senhor Stark. Leve um guarda-chuva e finja que foi ideia sua.']);
+  if(t>=32)return pick(['Calor suficiente para fritar um ovo no capacete da armadura, Senhor Stark. Hidrate-se.','Faz muito calor, Senhor Stark. Meus sensores sugerem sombra; meu bom senso, também.']);
+  if(t<=14)return pick(['Frio, Senhor Stark. O reator esquenta; o senhor, infelizmente, não é de titânio. Agasalhe-se.','A temperatura está baixa, Senhor Stark. Sugiro um casaco e, se possível, evitar heroísmos descalço.']);
+  return pick(['Temperatura agradável, Senhor Stark: um convite para ignorar suas responsabilidades. Recomendo resistir.','Clima amigável, Senhor Stark. Para variar, nenhum alerta meteorológico exige a minha eloquência.']);
+}
+const quipNasa=d=>d&&d.media_type==='video'?'Desta vez é um vídeo, Senhor Stark. O universo parece ter se sentido cinematográfico.':pick(['Imagem do dia recebida, Senhor Stark. O universo continua, como sempre, a ignorar os nossos prazos.','A NASA fotografa, eu repasso. A divisão de trabalho me parece justa, Senhor Stark.','Mais um cantinho do cosmos, Senhor Stark. Nada que o senhor não pudesse ter fotografado, se tivesse tempo.']);
+const quipNews=()=>pick(['São apenas as mais recentes, Senhor Stark. Estão em inglês: o cartão da Central tem um botão Traduzir para quem preferir a língua materna.','Isso é o que se passa lá fora, Senhor Stark. Cá dentro, felizmente, é tudo muito mais calmo e organizado.','Manchetes entregues, Senhor Stark. Se desejar mais, terei de interromper a sua agenda, e ambos sabemos que ela já sofre.']);
 async function rtPrevisao(it,p){
   if(!keys().weather)return needKey('API Key do Clima');
   let r;try{r=await srcWxF.get(it.cidade||'',false)}catch(e){fail('clima',e);registrarTurno(p,'[FALHA] Não foi possível obter a previsão ('+tipoErro(e).k+'). Nenhum dado foi obtido.','clima');return}
@@ -2819,6 +2840,7 @@ async function rtPrevisao(it,p){
   if(!sel.length){const m='A previsão disponível não cobre esse dia, Senhor Stark. Ela alcança 5 dias à frente.';sayP(m,meta('analysis','inference','success',{motivo:'fora_do_alcance'}),'mu');registrarTurno(p,'[ANÁLISE] '+m,'clima');return}
   const txt=c+' — '+sel.map(um).join('. ')+'.';
   sayP(txt,meta('OpenWeatherMap','api','success',f,{timestamp:r.ts,nota:r.cached?'dados em cache':''}),'ok');
+  say(quipClima(wxR(sel[0].tmax),'',sel[0].pop),'mu');
   if(/chuv|chov|guarda|garoa/.test(sa)){const mx=Math.max(...sel.map(x=>x.pop)),pc=Math.round(mx*100);
     sayP(mx>=.5?'Há boa chance de chuva ('+pc+'%). Leve o guarda-chuva, Senhor Stark.':mx>=.25?'Chance moderada de chuva ('+pc+'%). Talvez valha levar o guarda-chuva.':'Chance baixa de chuva ('+pc+'%).',meta('analysis','inference','success',{base:'OpenWeatherMap',tipo:'probabilidade'}),'mu')}
   if(/semana/.test(sa))sayP('A previsão cobre no máximo 5 dias à frente.',meta('analysis','inference','success',{motivo:'alcance'}),'mu');
@@ -2834,6 +2856,7 @@ async function rtClima(it,p){
   const vento=d.wind&&num(d.wind.speed)?Math.round(d.wind.speed*3.6)+' km/h':'indisponível';
   const txt=c+': '+Math.round(d.main.temp)+'°C (sensação '+Math.round(d.main.feels_like)+'°C), '+(w.description||'condição indisponível')+', umidade '+d.main.humidity+'%, vento '+vento+'.';
   sayP(txt,meta('OpenWeatherMap','api','success',d,{timestamp:r.ts,nota:r.cached?'dados em cache':''}),'ok');icApply('wx',d,r.ts);
+  say(quipClima(d.main.temp,w.main,null),'mu');
   const sa=semAcento(p);
   if(/chuv|chov|guarda|garoa/.test(sa)){const ch=/Rain|Drizzle|Thunder/.test(w.main||'');
     sayP(ch?'Pelos dados acima, há precipitação no momento. Isso não prevê chuva futura.':'Pelos dados acima, não há indício de chuva no momento. Isso não garante que não chova mais tarde.',meta('analysis','inference','success',{base:'OpenWeatherMap',condicao:w.main||null}),'mu')}
@@ -2845,6 +2868,7 @@ async function rtNasa(it,p){
   const d=r.data;CTX.ultima='nasa';icApply('nasa',d,r.ts);
   const txt=(d.title||'sem título')+' ('+(d.date||'data indisponível')+'), tipo '+(d.media_type||'não informado')+'. '+String(d.explanation||'Explicação indisponível.').slice(0,300)+'… Use o comando nasa para abrir a imagem.';
   sayP(txt,meta('NASA APOD','api','success',{title:d.title,date:d.date,media_type:d.media_type},{timestamp:r.ts,nota:r.cached?'dados em cache':''}),'ok');
+  say(quipNasa(d),'mu');
   registrarTurno(p,'[DADOS API · NASA APOD · '+new Date(r.ts).toLocaleTimeString('pt-BR')+'] '+txt,'nasa');
 }
 async function rtNoticias(it,p){
@@ -2854,6 +2878,7 @@ async function rtNoticias(it,p){
   sayP('Manchetes mais recentes (títulos originais em inglês):',meta('Spaceflight News','api','success',{count:L.length},{timestamp:r.ts,nota:r.cached?'dados em cache':''}),'ok');
   const linhas=L.map((x,i)=>(i+1)+'. '+String(x.title).slice(0,110)+(x.news_site?' ['+x.news_site+']':''));
   linhas.forEach(l=>say(l,'ok'));
+  say(quipNews(),'mu');
   registrarTurno(p,'[DADOS API · Spaceflight News · '+new Date(r.ts).toLocaleTimeString('pt-BR')+'] '+linhas.join(' | '),'noticias');
 }
 async function rotear(it,p){
@@ -3013,15 +3038,15 @@ async function icTraduzido(m,data){
 function icTrBtn(m){const b=$('#ic-'+m+'-tr');b.textContent=TRON[m]?'Original':'Traduzir';b.setAttribute('aria-pressed',TRON[m]?'true':'false')}
 async function icTr(m){
   const M=IC[m],b=$('#ic-'+m+'-tr'),msg=$('#ic-'+m+'-m'),R={nasa:icNasa,news:icNews}[m];
-  if(!M.data){msg.textContent='Atualize o cartão antes de traduzir.';return}
+  if(!M.data){msg.textContent='Atualize o cartão primeiro, Senhor Stark. Nem eu traduzo o que ainda não recebi.';return}
   if(M.trBusy)return;
   M.trBusy=true;b.disabled=true;b.textContent='Traduzindo…';
   try{
-    M.tr=await icTraduzido(m,M.data);R(M.tr);TRON[m]=true;msg.textContent='';
+    M.tr=await icTraduzido(m,M.data);R(M.tr);TRON[m]=true;msg.textContent='Traduzido, Senhor Stark. Os originais ficam a um toque de distância.';
     log('Central de Informações: '+ICN[m]+' traduzido para português','n');
   }catch(e){
     TRON[m]=false;M.tr=null;
-    const t=e.status===401?'Configure a chave da Groq no painel (⚙) para traduzir.':e.status===429?'Limite da Groq atingido; aguarde alguns instantes.':e.net?(e.message||'Sem conexão')+'.':'Não consegui traduzir agora ('+String(e.message||e).slice(0,60)+').';
+    const t=e.status===401?'Preciso da chave da Groq no painel (⚙) para traduzir, Senhor Stark.':e.status===429?'A Groq pediu uma pausa, Senhor Stark. Aguarde alguns instantes; até os tradutores precisam respirar.':e.net?(e.message||'Sem conexão')+', Senhor Stark. Verifique a rede.':'Receio que a tradução tenha falhado ('+String(e.message||e).slice(0,60)+'), Senhor Stark. Até os melhores intérpretes têm dias ruins.';
     msg.textContent=t;log('Tradução '+ICN[m]+': '+t,'w');
   }finally{M.trBusy=false;b.disabled=false;icTrBtn(m)}
 }
