@@ -1925,7 +1925,7 @@ async function jmQuery(p){
   if(p.namesearch)u+='&namesearch='+encodeURIComponent(p.namesearch);
   if(p.search)u+='&search='+encodeURIComponent(p.search);
   if(p.instr)u+='&vocalinstrumental=instrumental';
-  if(p.wide)u=u.replace('limit=15','limit=100')+'&order=popularity_month&include=musicinfo';
+  if(p.wide)u=u.replace('limit=15','limit=100')+'&include=musicinfo';
   const res=await net(u,{},15000);
   if(!res.ok){const e=new Error('HTTP '+res.status);e.status=res.status;throw e}
   let d;try{d=await res.json()}catch(x){throw new Error('resposta inesperada do Jamendo')}
